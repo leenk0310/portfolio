@@ -5,7 +5,7 @@
  *                 실제 숫자를 넣으면 sample 줄을 지우거나 false로 바꾸세요.
  */
 window.SITE = {
-  asOf: "2026. 12. 01.",
+  asOf: "2026. 12. 07.",
   contactEmail: "leenk0310@naver.com",
 
   /* 상위노출 기록 수 (캡처 + 아카이브). 캡처를 추가하면 자동으로 늘어나요. */
@@ -169,6 +169,70 @@ window.SITE = {
 
   /* 상위노출 캡처: assets/captures/<slug>-p<쪽>.jpg, 원본 PDF: assets/pdfs/<slug>.pdf */
   captures: [
+    {
+      "slug": "kw-20261207-3e0932",
+      "keyword": "간사이공항 우메다 리무진",
+      "blog": "travel24bella",
+      "title": "간사이공항 우메다 리무진 1800엔 다 내고 타? 미리 예매만 하고 8500원에 환승 없이 편하게 가는 법",
+      "postUrl": "https://blog.naver.com/travel24bella/224506282952",
+      "postDate": "2026.12.06",
+      "captured": "2026. 12. 07. 00:42",
+      "pages": [
+        1,
+        4
+      ],
+      "note": "",
+      "source": "간사이공항 우메다 리무진 _ 네이버 검색.pdf",
+      "thumb": "assets/captures/kw-20261207-3e0932-thumb.jpg"
+    },
+    {
+      "slug": "kw-20261207-a5f452",
+      "keyword": "간사이공항 우메다",
+      "blog": "travel24bella",
+      "title": "간사이공항 우메다 리무진 1800엔 다 내고 타? 미리 예매만 하고 8500원에 환승 없이 편하게 가는 법",
+      "postUrl": "https://blog.naver.com/travel24bella/224506282952",
+      "postDate": "2026.12.06",
+      "captured": "2026. 12. 07. 00:41",
+      "pages": [
+        1,
+        5
+      ],
+      "note": "",
+      "source": "간사이공항 우메다 _ 네이버 검색.pdf",
+      "thumb": "assets/captures/kw-20261207-a5f452-thumb.jpg"
+    },
+    {
+      "slug": "kw-20261207-098948",
+      "keyword": "오사카공항 리무진",
+      "blog": "travel24bella",
+      "title": "간사이공항 우메다 리무진 1800엔 다 내고 타? 미리 예매만 하고 8500원에 환승 없이 편하게 가는 법",
+      "postUrl": "https://blog.naver.com/travel24bella/224506282952",
+      "postDate": "2026.12.06",
+      "captured": "2026. 12. 07. 00:41",
+      "pages": [
+        1,
+        6
+      ],
+      "note": "",
+      "source": "오사카공항 리무진 _ 네이버 검색.pdf",
+      "thumb": "assets/captures/kw-20261207-098948-thumb.jpg"
+    },
+    {
+      "slug": "kw-20261207-1e6caf",
+      "keyword": "오사카공항 우메다",
+      "blog": "travel24bella",
+      "title": "간사이공항 우메다 리무진 1800엔 다 내고 타? 미리 예매만 하고 8500원에 환승 없이 편하게 가는 법",
+      "postUrl": "https://blog.naver.com/travel24bella/224506282952",
+      "postDate": "2026.12.06",
+      "captured": "2026. 12. 07. 00:41",
+      "pages": [
+        1,
+        3
+      ],
+      "note": "",
+      "source": "오사카공항 우메다 _ 네이버 검색.pdf",
+      "thumb": "assets/captures/kw-20261207-1e6caf-thumb.jpg"
+    },
     {
       "slug": "daegu-napoli",
       "keyword": "대구 나폴리피자",
