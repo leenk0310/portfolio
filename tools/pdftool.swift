@@ -71,8 +71,10 @@ case "crop":
     let left = max(box.minX, hit.minX - (urlStyle ? 16 : 4.5) * u)
     let right = min(box.maxX, left + 40 * u)
     let top = min(box.maxY, hit.maxY + 2.2 * u)
-    let bottom = max(box.minY, top - (right - left) / 1.5)
+    // 아래로 쪽이 끝나도 비율은 그대로 두고, 모자란 부분은 다음 쪽 윗부분을 이어 붙여요
+    let bottom = top - (right - left) / 1.5
     let rect = CGRect(x: left, y: bottom, width: right - left, height: top - bottom)
+    let lowEdge = box.minY + 30, highEdge = box.maxY - 30  // 크롬 인쇄 머리글·바닥글 자리
     let scale = width / rect.width
     let size = CGSize(width: width, height: (rect.height * scale).rounded())
     guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width), pixelsHigh: Int(size.height),
@@ -84,7 +86,19 @@ case "crop":
     cg.fill(CGRect(origin: .zero, size: size))
     cg.scaleBy(x: scale, y: scale)
     cg.translateBy(x: -rect.minX, y: -rect.minY)
+    // 크롬 인쇄 머리글·바닥글(날짜, 주소, 쪽 번호)은 빼고 그려요 → 결과가 쪽 끝에 걸려도 주소가 안 찍혀요
+    cg.saveGState()
+    cg.clip(to: CGRect(x: box.minX, y: lowEdge, width: box.width, height: highEdge - lowEdge))
     page.draw(with: .mediaBox, to: cg)
+    cg.restoreGState()
+    let pi = doc.index(for: page)
+    if bottom < lowEdge, pi + 1 < doc.pageCount, let next = doc.page(at: pi + 1) {
+        cg.saveGState()
+        cg.clip(to: CGRect(x: box.minX, y: bottom, width: box.width, height: lowEdge - bottom))
+        cg.translateBy(x: 0, y: lowEdge - highEdge)
+        next.draw(with: .mediaBox, to: cg)
+        cg.restoreGState()
+    }
     // 내 블로그 이름에 형광펜 표시
     cg.setBlendMode(.multiply)
     cg.setFillColor(NSColor(calibratedRed: 1.0, green: 0.93, blue: 0.45, alpha: 1).cgColor)
