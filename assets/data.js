@@ -170,6 +170,58 @@ window.SITE = {
   /* 상위노출 캡처: assets/captures/<slug>-p<쪽>.jpg, 원본 PDF: assets/pdfs/<slug>.pdf */
   captures: [
     {
+      "slug": "kw-20261207-e7252f",
+      "keyword": "오사카 공항 근처 호텔",
+      "blog": "travel24bella",
+      "title": "오사카 호텔 난바역 근처 주의.. 공항 가기 좋은 숙소는 따로 있다! 5만원대 닛폰바시 크리스탈 호텔 후기",
+      "postUrl": "https://blog.naver.com/travel24bella/224506441493",
+      "postDate": "2026.12.06",
+      "captured": "2026. 12. 07. 00:49",
+      "pages": [
+        1,
+        2
+      ],
+      "note": "",
+      "source": "오사카 공항 근처 호텔 _ 네이버 검색.pdf",
+      "thumb": "assets/captures/kw-20261207-e7252f-thumb.jpg"
+    },
+    {
+      "slug": "kw-20261207-743ec2",
+      "keyword": "간사이 공항근처 가성비 숙소",
+      "blog": "travel24bella",
+      "title": "오사카 호텔 난바역 근처 주의.. 공항 가기 좋은 숙소는 따로 있다! 5만원대 닛폰바시 크리스탈 호텔 후기",
+      "postUrl": "https://blog.naver.com/travel24bella/224506441493",
+      "postDate": "2026.12.06",
+      "captured": "2026. 12. 07. 00:48",
+      "pages": [
+        1
+      ],
+      "note": "",
+      "source": "간사이 공항근처 가성비 숙소 PC' _ 네이버 검색.pdf",
+      "views": [
+        {
+          "label": "PC",
+          "slug": "kw-20261207-743ec2",
+          "pages": [
+            1
+          ],
+          "captured": "2026. 12. 07. 00:48",
+          "source": "간사이 공항근처 가성비 숙소 PC' _ 네이버 검색.pdf"
+        },
+        {
+          "label": "모바일",
+          "slug": "kw-20261207-743ec2-m",
+          "pages": [
+            1,
+            2
+          ],
+          "captured": "2026. 12. 07. 00:47",
+          "source": "간사이 공항근처 가성비 숙소 _ 네이버 검색.pdf"
+        }
+      ],
+      "thumb": "assets/captures/kw-20261207-743ec2-thumb.jpg"
+    },
+    {
       "slug": "kw-20261207-3e0932",
       "keyword": "간사이공항 우메다 리무진",
       "blog": "travel24bella",
@@ -307,7 +359,27 @@ window.SITE = {
         1
       ],
       "note": "",
-      "thumb": "assets/captures/beomgye-buttertteok-thumb.jpg"
+      "thumb": "assets/captures/beomgye-buttertteok-thumb.jpg",
+      "views": [
+        {
+          "slug": "beomgye-buttertteok",
+          "pages": [
+            1
+          ],
+          "captured": "2026. 03. 21. 00:49",
+          "source": "",
+          "label": "PC"
+        },
+        {
+          "label": "모바일",
+          "slug": "beomgye-buttertteok-m",
+          "pages": [
+            1
+          ],
+          "captured": "2026. 03. 21. 00:48",
+          "source": "범계역 버터떡 _ 네이버 블로그검색.pdf"
+        }
+      ]
     },
     {
       "slug": "nutty-blue",
@@ -322,7 +394,69 @@ window.SITE = {
         4,
         5
       ],
-      "note": ""
+      "note": "",
+      "views": [
+        {
+          "slug": "nutty-blue",
+          "pages": [
+            1,
+            4,
+            5
+          ],
+          "captured": "2026. 02. 20.경",
+          "source": "",
+          "label": "PC"
+        },
+        {
+          "label": "모바일",
+          "slug": "nutty-blue-m",
+          "pages": [
+            1,
+            2
+          ],
+          "captured": "2026. 02. 20. 11:47",
+          "source": "너티블루 _ 네이버 검색 모바일.pdf"
+        }
+      ],
+      "noThumb": true
+    },
+    {
+      "slug": "kw-20260220-92cc2e",
+      "keyword": "심곡동 카페",
+      "blog": "leenk0310",
+      "title": "부천 심곡동 너티블루 디저트 맛있어서 2시간 있다 온 부천역카페",
+      "postUrl": "https://blog.naver.com/leenk0310/224188684221",
+      "postDate": "2026.02.19",
+      "captured": "2026. 02. 20. 11:24",
+      "pages": [
+        1,
+        4
+      ],
+      "note": "",
+      "source": "심곡동 카페 _ 네이버 검색.pdf",
+      "views": [
+        {
+          "label": "PC",
+          "slug": "kw-20260220-92cc2e",
+          "pages": [
+            1,
+            4
+          ],
+          "captured": "2026. 02. 20. 11:24",
+          "source": "심곡동 카페 _ 네이버 검색.pdf"
+        },
+        {
+          "label": "모바일",
+          "slug": "kw-20260220-92cc2e-m",
+          "pages": [
+            1,
+            2
+          ],
+          "captured": "2026. 02. 20. 11:25",
+          "source": "심곡동 카페 _ 네이버 검색 모바일.pdf"
+        }
+      ],
+      "thumb": "assets/captures/kw-20260220-92cc2e-thumb.jpg"
     },
     {
       "slug": "cheongna-costco-pistachio",
@@ -1140,7 +1274,27 @@ window.SITE = {
       ],
       "note": "글 링크 확인 필요",
       "source": "칸쿤 리조트 비교 _ 네이버 검색.pdf",
-      "thumb": "assets/captures/kw-20250819-603ece-thumb.jpg"
+      "thumb": "assets/captures/kw-20250819-603ece-thumb.jpg",
+      "views": [
+        {
+          "slug": "kw-20250819-603ece",
+          "pages": [
+            1
+          ],
+          "captured": "2025. 08. 19. 21:00",
+          "source": "칸쿤 리조트 비교 _ 네이버 검색.pdf",
+          "label": "PC"
+        },
+        {
+          "label": "모바일",
+          "slug": "kw-20250819-603ece-m",
+          "pages": [
+            1
+          ],
+          "captured": "2025. 08. 20. 02:21",
+          "source": "칸쿤 리조트 비교 _ 네이버 블로그검색.pdf"
+        }
+      ]
     },
     {
       "slug": "kw-20250819-903518",
@@ -1170,7 +1324,27 @@ window.SITE = {
       ],
       "note": "글 링크 확인 필요",
       "source": "칸쿤 호텔 여행사 _ 네이버 검색.pdf",
-      "thumb": "assets/captures/kw-20250819-e173db-thumb.jpg"
+      "thumb": "assets/captures/kw-20250819-e173db-thumb.jpg",
+      "views": [
+        {
+          "slug": "kw-20250819-e173db",
+          "pages": [
+            1
+          ],
+          "captured": "2025. 08. 19. 20:54",
+          "source": "칸쿤 호텔 여행사 _ 네이버 검색.pdf",
+          "label": "PC"
+        },
+        {
+          "label": "모바일",
+          "slug": "kw-20250819-e173db-m",
+          "pages": [
+            1
+          ],
+          "captured": "2025. 08. 20. 02:23",
+          "source": "칸쿤 호텔 여행사 _ 네이버 블로그 검색.pdf"
+        }
+      ]
     },
     {
       "slug": "kw-20250819-c303ca",

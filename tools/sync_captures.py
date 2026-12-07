@@ -7,7 +7,9 @@ iCloud '블로그 사진편집' 폴더에서 "<키워드> _ 네이버 검색.pdf
   3) assets/pdfs, assets/captures 에 PDF와 JPG를 넣고
   4) assets/data.js 의 captures 목록에 추가해요.
 
-이미 들어간 키워드는 건너뛰고, 내 블로그가 안 보이는 PDF는 넣지 않고 보고만 해요.
+이미 들어간 키워드는 건너뛰고(다른 기기 캡처가 새로 있으면 합치고),
+같은 키워드의 PC·모바일 캡처는 한 카드로 합쳐요(views). 파일 이름 끝 'PC'·'모바일' 또는 PDF 주소로 구분해요.
+ 내 블로그가 안 보이는 PDF는 넣지 않고 보고만 해요.
 다른 PDF(항공권 등)는 파일 이름 형식이 달라서 아예 열지 않아요.
 
   python3 tools/sync_captures.py            # 미리보기(바뀌는 것만 출력)
@@ -147,71 +149,225 @@ def slug_for(keyword, captured):
     return f"kw-{captured.strftime('%Y%m%d')}-{h}"
 
 
+# 파일 이름 끝의 "PC", "PC'", "(모바일)" 같은 표시는 키워드에서 떼고 기기 정보로 써요
+DEV_RE = re.compile(r"\s*[\(\[]?\s*(PC|모바일)\s*[\)\]]?\s*['’`]*\s*$", re.I)
+
+
+def split_kw(raw, mobile_flag):
+    kw, dev = raw.strip(), None
+    m = DEV_RE.search(kw)
+    if m and m.start() > 0:
+        dev = "pc" if m.group(1).lower() == "pc" else "mobile"
+        kw = kw[: m.start()].strip()
+    if mobile_flag:
+        dev = "mobile"
+    return kw, dev
+
+
+def device_of(pages):
+    """PDF 바닥글 주소가 m.search.naver.com 이면 모바일 화면이에요."""
+    return "mobile" if any("m.search.naver.com" in nfc(t) for t in pages.values()) else "pc"
+
+
+DEV_LABEL = {"pc": "PC", "mobile": "모바일"}
+
+
+def trim_mobile(jpg):
+    """모바일 검색 화면 캡처에서 내용이 있는 세로 띠만 남겨요 (머리글·바닥글 줄은 무시하고 판단)."""
+    try:
+        from PIL import Image, ImageStat
+    except ImportError:
+        return
+    im = Image.open(jpg).convert("L")
+    w, h = im.size
+    band = im.crop((0, int(h * .12), w, int(h * .92)))
+    step = max(1, w // 600)
+    busy = [x for x in range(0, w, step) if ImageStat.Stat(band.crop((x, 0, x + step, band.height))).stddev[0] > 12]
+    if not busy:
+        busy = [0, w - step]
+    x0, x1 = max(0, busy[0] - w // 60), min(w, busy[-1] + step + w // 60)
+    img = Image.open(jpg).convert("RGB")
+    if x1 - x0 <= w * .8:  # 이미 꽉 찬 화면이면 자르지 않아요
+        img = img.crop((x0, 0, x1, h))
+    limit = 1100 if img.width < w * .8 else 1500
+    if img.width > limit:
+        img = img.resize((limit, round(img.height * limit / img.width)), Image.LANCZOS)
+    img.save(jpg, quality=84)
+
+
+def find_hits(pages, names):
+    hits = {}
+    for n, text in sorted(pages.items()):
+        t = squash(text)  # PDF 글자는 줄바꿈으로 끊겨 있어서 공백을 다 지우고 찾아요
+        for bid, ns in names.items():
+            for nm in ns:
+                i = t.find(squash(nm))
+                if i >= 0:
+                    hits.setdefault(bid, []).append((n, t[i: i + 200]))
+                    break
+    return hits
+
+
 def main():
     apply = "--apply" in sys.argv
     src, m, captures, blogs, alias_map = load_data()
     # 검색 결과에는 블로그 이름이나 아이디(blog.naver.com ›아이디)가 보여요
     names = {b["id"]: [b["name"], b["id"]] + alias_map.get(b["id"], []) for b in blogs}
-    have = {squash(c["keyword"]) for c in captures}
+    by_key = {squash(c["keyword"]): c for c in captures}
     ensure_tool()
 
+    # 키워드별로 PC·모바일 파일을 하나씩 골라요 (같은 기기면 통합검색 > 블로그검색)
     files = sorted(f for f in (nfc(x) for x in os.listdir(SRC_DIR)) if NAME_RE.match(f))
-    # 같은 키워드 파일이 여러 개면 통합검색(PC) > 블로그검색 > 모바일 순으로 하나만
-    by_kw = {}
+    groups = {}
     for f in files:
         g = NAME_RE.match(f)
-        kw = g["kw"].strip()
-        rank = (1 if "블로그" in g["kind"] else 0) + (2 if g["mobile"] else 0)
-        if squash(kw) not in by_kw or rank < by_kw[squash(kw)][0]:
-            by_kw[squash(kw)] = (rank, kw, f)
+        kw, hint = split_kw(g["kw"], g["mobile"])
+        rank = 1 if "블로그" in g["kind"] else 0
+        groups.setdefault(squash(kw), {"kw": kw, "files": []})["files"].append((rank, f, hint))
 
-    added, skipped_mine, not_found = [], [], []
-    for key, (_, kw, f) in sorted(by_kw.items(), key=lambda x: x[1][2]):
-        if key in have:
+    _pages = {}
+
+    def pages_of(f):
+        if f not in _pages:
+            try:
+                _pages[f] = pdf_pages_text(os.path.join(SRC_DIR, f))
+            except subprocess.CalledProcessError:
+                _pages[f] = None
+        return _pages[f]
+
+    def view_for(f, blog, slug, title=""):
+        """파일 하나 → 캡처 보기 한 벌 (내 블로그가 안 보이면 None).
+        블로그 이름이 예전 닉네임이었을 때도 찾도록 글 제목 앞부분도 함께 찾아요."""
+        pages = pages_of(f)
+        if not pages:
+            return None
+        ns = list(names.get(blog, [blog]))
+        if title and len(squash(title)) >= 10:
+            ns += [squash(title)[:12], squash(title)[-12:]]  # 검색 결과에서 제목 글자가 섞여 나올 때가 있어 앞·뒤 둘 다
+        hits = find_hits(pages, {blog: ns})
+        if not hits:
+            return None
+        first_page = hits[blog][0][0]
+        captured = printed_time(pages.get(1, "")) or created_kst(os.path.join(SRC_DIR, f))
+        return {"slug": slug, "pages": sorted({1, first_page}), "first": first_page,
+                "captured": captured.strftime("%Y. %m. %d. %H:%M"), "source": f}
+
+    def render(view, mobile=False):
+        path = os.path.join(SRC_DIR, view["source"])
+        shutil.copyfile(path, os.path.join(PDF_DIR, view["slug"] + ".pdf"))
+        # 모바일 화면은 인쇄하면 가운데 좁은 띠만 내용이라, 크게 찍은 뒤 양옆 여백을 잘라요
+        subprocess.run([TOOL_BIN, "render", path, os.path.join(CAP_DIR, view["slug"]),
+                        ",".join(map(str, view["pages"])), "4200" if mobile else "1500"], check=True, capture_output=True)
+        if mobile:
+            for n in view["pages"]:
+                trim_mobile(os.path.join(CAP_DIR, f"{view['slug']}-p{n}.jpg"))
+
+    known_posts = {squash(c["title"]): {"blog": c["blog"], "title": c["title"], "url": c["postUrl"], "date": c.get("postDate", "")}
+                   for c in captures if c.get("postUrl") and len(squash(c["title"])) >= 16}
+
+    added, merged, skipped_mine, not_found = [], [], [], []
+    for key, grp in sorted(groups.items(), key=lambda x: x[1]["files"][0][1]):
+        kw, flist = grp["kw"], sorted(grp["files"])
+        # 기기 구분: 파일 이름 표시 → 없으면 PDF 주소로 (파일이 여러 개일 때만 열어봐요)
+        if len(flist) > 1:
+            flist = [(r, f, h or (device_of(pages_of(f)) if pages_of(f) else "pc")) for r, f, h in flist]
+        best = {}
+        for r, f, dev in flist:
+            best.setdefault(dev or "pc", f)
+        entry = by_key.get(key)
+
+        if entry:
             skipped_mine.append(kw)
+            if entry.get("views") or len(best) < 2:
+                continue
+            # 이미 있는 캡처에 다른 기기 캡처를 붙여요
+            src_dev = next((d for d, f in best.items() if f == entry.get("source")), None)
+            if src_dev is None:
+                src_dev = next((h for _, f, h in flist if f == entry.get("source")), None) or "pc"
+            other = "mobile" if src_dev == "pc" else "pc"
+            if other not in best:
+                continue
+            v = view_for(best[other], entry["blog"], entry["slug"] + ("-m" if other == "mobile" else "-pc"),
+                         entry["title"] if entry.get("postUrl") else "")
+            if not v:
+                print(f"  ({kw} {DEV_LABEL[other]} 캡처에는 내 블로그가 안 보여서 안 붙였어요)")
+                continue
+            base = {"slug": entry["slug"], "pages": entry["pages"], "captured": entry["captured"],
+                    "source": entry.get("source", ""), "label": DEV_LABEL[src_dev]}
+            v["label"] = DEV_LABEL[other]
+            entry["views"] = sorted([base, {k: v[k] for k in ("label", "slug", "pages", "captured", "source")}],
+                                    key=lambda x: x["label"] != "PC")
+            merged.append(kw)
+            print(f"~ {kw}  [{entry['blog']} · {DEV_LABEL[other]} {v['first']}쪽 · {v['captured']}] 캡처 합침")
+            if apply:
+                render(v, other == "mobile")
             continue
-        path = os.path.join(SRC_DIR, f)
-        try:
-            pages = pdf_pages_text(path)
-        except subprocess.CalledProcessError:
+
+        # 새 키워드: 대표는 PC, 없으면 모바일
+        order = [d for d in ("pc", "mobile") if d in best]
+        main_dev = order[0]
+        pages = pages_of(best[main_dev])
+        if pages is None:
             not_found.append(f"{kw} (PDF를 열지 못함 — iCloud에서 아직 내려받지 않았을 수 있어요)")
             continue
-        hits = {}
-        for n, text in pages.items():
-            t = squash(text)  # PDF 글자는 줄바꿈으로 끊겨 있어서 공백을 다 지우고 찾아요
-            for bid, ns in names.items():
-                for nm in ns:
-                    i = t.find(squash(nm))
-                    if i >= 0:
-                        hits.setdefault(bid, []).append((n, t[i: i + 200]))
+        hits = find_hits(pages, names)
+        if not hits and len(order) > 1:
+            main_dev = order[1]
+            pages = pages_of(best[main_dev])
+            hits = find_hits(pages, names) if pages else {}
+        known = None
+        if not hits:
+            # 블로그 이름이 예전 닉네임이라 안 잡힐 때: 이미 아는 내 글 제목으로 찾아요
+            for d in order:
+                pg = pages_of(best[d])
+                if not pg:
+                    continue
+                for t, k in known_posts.items():
+                    hh = find_hits(pg, {k["blog"]: [t[:12], t[-12:]]})
+                    if hh:
+                        main_dev, pages, hits, known = d, pg, hh, k
                         break
+                if hits:
+                    break
         if not hits:
             not_found.append(kw)
             continue
         bid = max(hits, key=lambda b: (-hits[b][0][0], len(hits[b])))  # 가장 앞쪽 쪽에 나온 블로그
         first_page, snippet = hits[bid][0]
-        show = sorted({1, first_page})
-        captured = printed_time(pages.get(1, "")) or created_kst(path)
-        post = match_post(bid, kw, snippet, captured)
+        captured = printed_time(pages.get(1, "")) or created_kst(os.path.join(SRC_DIR, best[main_dev]))
+        post = known or match_post(bid, kw, snippet, captured)
         slug = slug_for(kw, captured)
+        mv = {"slug": slug, "pages": sorted({1, first_page}), "first": first_page,
+              "captured": captured.strftime("%Y. %m. %d. %H:%M"), "source": best[main_dev]}
         entry = {
             "slug": slug, "keyword": kw, "blog": bid,
             "title": post["title"] if post else kw,
             "postUrl": post["url"] if post else "",
             "postDate": post["date"] if post else "",
-            "captured": captured.strftime("%Y. %m. %d. %H:%M"),
-            "pages": show,
+            "captured": mv["captured"],
+            "pages": mv["pages"],
             "note": "" if post else "글 링크 확인 필요",
-            "source": f,
+            "source": mv["source"],
         }
+        extra = None
+        for d in order:
+            if d != main_dev:
+                extra = view_for(best[d], bid, slug + ("-m" if d == "mobile" else "-pc"), post["title"] if post else "")
+                if extra:
+                    extra["label"] = DEV_LABEL[d]
+        if extra:
+            mv["label"] = DEV_LABEL[main_dev]
+            entry["views"] = sorted([{k: x[k] for k in ("label", "slug", "pages", "captured", "source")} for x in (mv, extra)],
+                                    key=lambda x: x["label"] != "PC")
         added.append(entry)
-        print(f"+ {kw}  [{bid} · {first_page}쪽 · {entry['captured']}]  →  {entry['title'] if post else '(글 링크 못 찾음)'}")
+        both = f" + {extra['label']} {extra['first']}쪽" if extra else ""
+        print(f"+ {kw}  [{bid} · {DEV_LABEL[main_dev]} {first_page}쪽{both} · {entry['captured']}]  →  {entry['title'] if post else '(글 링크 못 찾음)'}")
         if apply:
-            shutil.copyfile(path, os.path.join(PDF_DIR, slug + ".pdf"))
-            subprocess.run([TOOL_BIN, "render", path, os.path.join(CAP_DIR, slug), ",".join(map(str, show)), "1500"],
-                           check=True, capture_output=True)
+            render(mv, main_dev == "mobile")
+            if extra:
+                render(extra, extra["label"] == "모바일")
 
-    print(f"\n새로 추가 {len(added)}건 · 이미 있음 {len(skipped_mine)}건 · 내 블로그 안 보임 {len(not_found)}건")
+    print(f"\n새로 추가 {len(added)}건 · PC/모바일 합침 {len(merged)}건 · 이미 있음 {len(skipped_mine)}건 · 내 블로그 안 보임 {len(not_found)}건")
     for k in not_found:
         print(f"  - {k}")
 
@@ -220,13 +376,16 @@ def main():
     thumbs_made, thumbs_failed = 0, []
     for c in captures:
         out = os.path.join(CAP_DIR, f"{c['slug']}-thumb.jpg")
-        if c.get("thumb") and os.path.exists(out):
+        if (c.get("thumb") and os.path.exists(out)) or c.get("noThumb"):  # noThumb: 자동으로 잘 안 잘려서 첫 화면을 그대로 써요
             continue
         if not apply:
             thumbs_made += 1
             continue
         pdf = os.path.join(PDF_DIR, c["slug"] + ".pdf")
-        r = subprocess.run([TOOL_BIN, "crop", pdf, "|".join(needles_for(names.get(c["blog"], [c["blog"]]))), out, "900"],
+        ns = needles_for(names.get(c["blog"], [c["blog"]]))
+        if c.get("postUrl") and c.get("title"):
+            ns.append(c["title"][:14])  # 예전 닉네임이라 이름이 안 잡히면 글 제목으로
+        r = subprocess.run([TOOL_BIN, "crop", pdf, "|".join(ns), out, "900"],
                            capture_output=True, text=True)
         if r.returncode == 0:
             c["thumb"] = f"assets/captures/{c['slug']}-thumb.jpg"
@@ -236,7 +395,7 @@ def main():
             thumbs_failed.append(c["keyword"])
     print(f"썸네일 {'만듦' if apply else '만들 예정'} {thumbs_made}건" + (f" · 못 만듦 {len(thumbs_failed)}건 (첫 화면으로 대신 보여줘요): {', '.join(thumbs_failed)}" if thumbs_failed else ""))
 
-    if apply and (added or thumbs_made):
+    if apply and (added or merged or thumbs_made):
         save_data(src, m, captures)
         print("data.js 갱신 완료")
     elif not apply:
