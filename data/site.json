@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-16",
   "contactEmail": "leenk0310@naver.com",
   "blogs": [
     {
@@ -597,6 +597,44 @@
       ]
     },
     {
+      "slug": "kw-20260220-92cc2e",
+      "keyword": "심곡동 카페",
+      "blog": "leenk0310",
+      "title": "부천 심곡동 너티블루 디저트 맛있어서 2시간 있다 온 부천역카페",
+      "postUrl": "https://blog.naver.com/leenk0310/224188684221",
+      "postDate": "2026-02-19",
+      "captured": "2026-02-20 11:24",
+      "pages": [
+        1,
+        4
+      ],
+      "note": "",
+      "source": "심곡동 카페 _ 네이버 검색.pdf",
+      "views": [
+        {
+          "label": "PC",
+          "slug": "kw-20260220-92cc2e",
+          "pages": [
+            1,
+            4
+          ],
+          "captured": "2026-02-20 11:24",
+          "source": "심곡동 카페 _ 네이버 검색.pdf"
+        },
+        {
+          "label": "모바일",
+          "slug": "kw-20260220-92cc2e-m",
+          "pages": [
+            1,
+            2
+          ],
+          "captured": "2026-02-20 11:25",
+          "source": "심곡동 카페 _ 네이버 검색 모바일.pdf"
+        }
+      ],
+      "thumb": "assets/captures/kw-20260220-92cc2e-thumb.jpg"
+    },
+    {
       "slug": "nutty-blue",
       "keyword": "너티블루",
       "blog": "leenk0310",
@@ -637,42 +675,35 @@
       "capturedApprox": true
     },
     {
-      "slug": "kw-20260220-92cc2e",
-      "keyword": "심곡동 카페",
-      "blog": "leenk0310",
-      "title": "부천 심곡동 너티블루 디저트 맛있어서 2시간 있다 온 부천역카페",
-      "postUrl": "https://blog.naver.com/leenk0310/224188684221",
-      "postDate": "2026-02-19",
-      "captured": "2026-02-20 11:24",
+      "slug": "kw-20260219-03dc7e",
+      "keyword": "셀하 세노떼",
+      "blog": "travel24bella",
+      "title": "칸쿤 신혼여행 액티비티로 셀하 말고 세노떼 선택한 이유 3가지",
+      "postUrl": "https://blog.naver.com/travel24bella/224187437597",
+      "postDate": "2026-02-18",
+      "captured": "2026-02-19 15:02",
       "pages": [
-        1,
-        4
+        1
       ],
       "note": "",
-      "source": "심곡동 카페 _ 네이버 검색.pdf",
-      "views": [
-        {
-          "label": "PC",
-          "slug": "kw-20260220-92cc2e",
-          "pages": [
-            1,
-            4
-          ],
-          "captured": "2026-02-20 11:24",
-          "source": "심곡동 카페 _ 네이버 검색.pdf"
-        },
-        {
-          "label": "모바일",
-          "slug": "kw-20260220-92cc2e-m",
-          "pages": [
-            1,
-            2
-          ],
-          "captured": "2026-02-20 11:25",
-          "source": "심곡동 카페 _ 네이버 검색 모바일.pdf"
-        }
+      "source": "셀하 세노떼 _ 네이버 검색.pdf",
+      "thumb": "assets/captures/kw-20260219-03dc7e-thumb.jpg"
+    },
+    {
+      "slug": "kw-20260219-d87cb3",
+      "keyword": "칸쿤 세노떼",
+      "blog": "travel24bella",
+      "title": "칸쿤 신혼여행 액티비티로 셀하 말고 세노떼 선택한 이유 3가지",
+      "postUrl": "https://blog.naver.com/travel24bella/224187437597",
+      "postDate": "2026-02-18",
+      "captured": "2026-02-19 15:01",
+      "pages": [
+        1,
+        2
       ],
-      "thumb": "assets/captures/kw-20260220-92cc2e-thumb.jpg"
+      "note": "",
+      "source": "칸쿤 세노떼 _ 네이버 검색.pdf",
+      "thumb": "assets/captures/kw-20260219-d87cb3-thumb.jpg"
     },
     {
       "slug": "cheongna-costco-pistachio",
