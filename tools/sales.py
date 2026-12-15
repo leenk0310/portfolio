@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CPA 판매 성과 계산 → assets/data.js 의 cpa 갱신
+"""CPA 판매 성과 계산 → data/site.json 의 sales 갱신
 
 원본 자료는 private/ 폴더에 두고 git에는 올리지 않아요(.gitignore).
   private/mrt/          마이리얼트립 '주문일괄다운' 파일(.zip 또는 .xlsx)을 그대로 모아 둬요.
@@ -13,7 +13,7 @@
 쇼핑커넥트·쿠팡 파트너스는 규정상 어떤 숫자도 다루지 않아요.
 
   python3 tools/sales.py            # 미리보기
-  python3 tools/sales.py --apply    # data.js 반영
+  python3 tools/sales.py --apply    # site.json 반영
 """
 import collections
 import datetime as dt
@@ -30,7 +30,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRIVATE = os.path.join(ROOT, "private")
 MRT_DIR = os.path.join(PRIVATE, "mrt")
 SESIGAN = os.path.join(PRIVATE, "sesigan.tsv")
-DATA_JS = os.path.join(ROOT, "assets", "data.js")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sitedata as SD  # noqa: E402
 KST = dt.timezone(dt.timedelta(hours=9))
 NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 PERIOD_RE = re.compile(r"(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})_(\d{8})")
@@ -166,48 +167,33 @@ def sesigan_summary():
             "rate": round(len(ok) / clicks * 100, 1) if clicks else None}
 
 
-# ---------- data.js ----------
+# ---------- data/site.json ----------
 def man(n):
     return f"{n / 10000:,.0f}만"
 
 
 def apply(mrt, ses):
-    src = open(DATA_JS, encoding="utf-8").read()
-    total = mrt["sales"] + (ses["sales"] if ses else 0)
-    orders = mrt["orders"] + (ses["orders"] if ses else 0)
+    site = SD.load()
+    sales = site.setdefault("sales", {})
+    plats = {p.get("key"): p for p in sales.setdefault("platforms", [])}
+    def plat(key):
+        if key not in plats:
+            p = {"key": key, "name": SD.PLATFORMS[key][0]}
+            sales["platforms"].append(p); plats[key] = p
+        return plats[key]
     got = dt.datetime.strptime(mrt["got"], "%Y%m%d")
-    asof = got.strftime("%Y. %m. %d.")
-    top = [k for k in mrt["cats"]][:2]
-
-    def sub(pattern, repl, s):
-        new, n = re.subn(pattern, repl, s, count=1, flags=re.S)
-        if n != 1:
-            sys.exit(f"data.js에서 고칠 자리를 못 찾았어요: {pattern}")
-        return new
-
-    basis = (f"   * {got:%Y.%m.%d} 기준 계산 근거 (tools/sales.py가 자동으로 써요):\n"
-             f"   *  - 마이리얼트립: 주문일괄다운 {mrt['first'][:7].replace('-', '.')}~{mrt['last'].replace('-', '.')} ({mrt['rows']}행), "
-             f"환불 반영 순판매금액 {mrt['sales']:,}원 · 환불 안 된 예약 {mrt['orders']}건\n")
+    sales["asOf"] = got.strftime("%Y-%m-%d")
+    sales["topCategories"] = [k for k in mrt["cats"]][:2]
+    m = plat("myrealtrip")
+    m.update({"sales": mrt["sales"], "orders": mrt["orders"], "clicks": None, "rate": None})
+    basis = (f"마이리얼트립: 주문일괄다운 {mrt['first'][:7].replace('-', '.')}~{mrt['last'].replace('-', '.')} ({mrt['rows']}행), "
+             f"환불 반영 순판매금액 · 환불 안 된 예약 {mrt['orders']}건")
     if ses:
-        basis += (f"   *  - 세시간전: 예상 수익 현황 {ses['all']}건 중 정상 {ses['orders']}건, 판매금액 합 {ses['sales']:,}원"
-                  + (f" · 클릭 {ses['clicks']:,} → 전환율 {ses['rate']}%" if ses["rate"] is not None else "") + "\n")
-    basis += f"   *  - 합계 {total:,}원 · 주문 {orders}건 · 주문 1건당 평균 약 {man(total / orders)} 원 */"
-
-    src = sub(r"   \* [0-9.]+ 기준 계산 근거.*?\*/", lambda m: basis, src)
-    src = sub(r"(cpa: \{.*?totalSales: )\d+", rf"\g<1>{total}", src)
-    src = sub(r"(cpa: \{.*?orders: )\d+", rf"\g<1>{orders}", src)
-    src = sub(r"(cpa: \{.*?topCategories: )\[[^\]]*\][^\n]*",
-              lambda m: m[1] + "[" + ", ".join(f'"{c}"' for c in top) + "],   // 마이리얼트립 판매금액 기준: "
-              + " · ".join(f"{k} {man(v)}" for k, v in list(mrt["cats"].items())[:3] if v > 0), src)
-    src = sub(r'(cpa: \{.*?asOf: )"[^"]*"', rf'\g<1>"{asof}"', src)
-    src = sub(r'(name: "마이리얼트립", sales: )\d+', rf"\g<1>{mrt['sales']}", src)
-    if ses:
-        src = sub(r'(name: "세시간전", sales: )\d+', rf"\g<1>{ses['sales']}", src)
-        if ses["rate"] is not None:
-            src = sub(r'(name: "세시간전", sales: \d+, rate: )[0-9.]+', rf"\g<1>{ses['rate']}", src)
-        src = sub(r'(name: "세시간전".*?// )[^\n]*',
-                  lambda m: m[1] + f"정상 {ses['orders']}건 합계" + (f" · 전환율 {ses['orders']} ÷ 클릭 {ses['clicks']:,}" if ses["clicks"] else ""), src)
-    open(DATA_JS, "w", encoding="utf-8").write(src)
+        s_ = plat("sesigan")
+        s_.update({"sales": ses["sales"], "orders": ses["orders"], "clicks": ses["clicks"] or None, "rate": ses["rate"]})
+        basis += f" / 세시간전: 정상 {ses['orders']}건 판매금액 합" + (f", 클릭 {ses['clicks']:,} → 전환율 {ses['rate']}%" if ses["rate"] is not None else "")
+    sales["basis"] = basis
+    SD.save(site)
 
 
 def main():
@@ -223,7 +209,7 @@ def main():
     print(f"합계 {total:,}원 · 주문 {orders}건 · 1건당 약 {man(total / orders)} 원")
     if "--apply" in sys.argv:
         apply(mrt, ses)
-        print("data.js 갱신 완료")
+        print("site.json 갱신 완료")
     else:
         print("(미리보기예요. 반영하려면 --apply)")
 

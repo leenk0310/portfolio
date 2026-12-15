@@ -5,7 +5,7 @@ iCloud '블로그 사진편집' 폴더에서 "<키워드> _ 네이버 검색.pdf
   1) 내 블로그(이름)가 나오는 쪽을 찾고
   2) 캡처 시각(파일 생성 시각, 한국 시간)과 키워드를 뽑고
   3) assets/pdfs, assets/captures 에 PDF와 JPG를 넣고
-  4) assets/data.js 의 captures 목록에 추가해요.
+  4) data/site.json 의 captures 목록에 추가해요.
 
 이미 들어간 키워드는 건너뛰고(다른 기기 캡처가 새로 있으면 합치고),
 같은 키워드의 PC·모바일 캡처는 한 카드로 합쳐요(views). 파일 이름 끝 'PC'·'모바일' 또는 PDF 주소로 구분해요.
@@ -26,9 +26,11 @@ import sys
 import unicodedata
 import xml.etree.ElementTree as ET
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sitedata as SD  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_DIR = os.path.expanduser("~/Library/Mobile Documents/com~apple~CloudDocs/블로그 사진편집")
-DATA_JS = os.path.join(ROOT, "assets", "data.js")
 PDF_DIR = os.path.join(ROOT, "assets", "pdfs")
 CAP_DIR = os.path.join(ROOT, "assets", "captures")
 TOOL_SRC = os.path.join(ROOT, "tools", "pdftool.swift")
@@ -45,27 +47,16 @@ def squash(s):
     return re.sub(r"\s+", "", nfc(s)).lower()
 
 
-# ---------- data.js 읽기/쓰기 ----------
+# ---------- data/site.json 읽기/쓰기 ----------
 def load_data():
-    src = open(DATA_JS, encoding="utf-8").read()
-    m = re.search(r"\n  captures: (\[.*?\n  \])", src, re.S)
-    if not m:
-        sys.exit("data.js에서 captures 목록을 찾지 못했어요")
-    captures = json.loads(m.group(1))
-    blogs = []
-    for bm in re.finditer(r'id: "(?P<id>[^"]+)",\s*name: "(?P<name>[^"]+)"', src):
-        blogs.append({"id": bm["id"], "name": bm["name"]})
-    aliases = re.search(r"captureAliases: (\{.*?\})", src, re.S)
-    alias_map = json.loads(aliases.group(1)) if aliases else {}
-    return src, m, captures, blogs, alias_map
+    site = SD.load()
+    blogs = [{"id": b["id"], "name": b["name"]} for b in site.get("blogs", [])]
+    return site, site.get("captures", []), blogs, site.get("captureAliases") or {}
 
 
-def save_data(src, m, captures):
-    body = json.dumps(captures, ensure_ascii=False, indent=2).replace("\n", "\n  ")
-    src = src[: m.start(1)] + body + src[m.end(1):]
-    asof = dt.datetime.now(KST).strftime("%Y. %m. %d.")
-    src = re.sub(r'asOf: "[^"]*"', f'asOf: "{asof}"', src, count=1)
-    open(DATA_JS, "w", encoding="utf-8").write(src)
+def save_data(site, captures):
+    site["captures"] = captures
+    SD.save(site)
 
 
 # ---------- PDF ----------
@@ -108,7 +99,7 @@ def rss_posts(blog_id):
             root = ET.fromstring(raw)
             _rss[blog_id] = [
                 {"title": nfc(i.findtext("title") or ""), "url": (i.findtext("link") or "").split("?")[0],
-                 "date": dt.datetime.strptime(i.findtext("pubDate"), "%a, %d %b %Y %H:%M:%S %z").strftime("%Y.%m.%d")}
+                 "date": dt.datetime.strptime(i.findtext("pubDate"), "%a, %d %b %Y %H:%M:%S %z").strftime("%Y-%m-%d")}
                 for i in root.iter("item")
             ]
         except Exception as e:  # 네트워크 실패해도 캡처는 넣어요 (링크만 비움)
@@ -123,7 +114,7 @@ def match_post(blog_id, keyword, snippet, captured):
     snip = squash(snippet)
     best, best_score = None, 0.0
     for p in rss_posts(blog_id):
-        if p["date"] > captured.strftime("%Y.%m.%d"):
+        if p["date"] > captured.strftime("%Y-%m-%d"):
             continue  # 캡처 이후에 쓴 글은 제외
         t = squash(p["title"])
         kw_hit = sum(1 for c in kw if c in t) / max(len(kw), 1)
@@ -210,7 +201,7 @@ def find_hits(pages, names):
 
 def main():
     apply = "--apply" in sys.argv
-    src, m, captures, blogs, alias_map = load_data()
+    site, captures, blogs, alias_map = load_data()
     # 검색 결과에는 블로그 이름이나 아이디(blog.naver.com ›아이디)가 보여요
     names = {b["id"]: [b["name"], b["id"]] + alias_map.get(b["id"], []) for b in blogs}
     by_key = {squash(c["keyword"]): c for c in captures}
@@ -250,7 +241,7 @@ def main():
         first_page = hits[blog][0][0]
         captured = printed_time(pages.get(1, "")) or created_kst(os.path.join(SRC_DIR, f))
         return {"slug": slug, "pages": sorted({1, first_page}), "first": first_page,
-                "captured": captured.strftime("%Y. %m. %d. %H:%M"), "source": f}
+                "captured": SD.fmt_time(captured), "source": f}
 
     def render(view, mobile=False):
         path = os.path.join(SRC_DIR, view["source"])
@@ -338,7 +329,7 @@ def main():
         post = known or match_post(bid, kw, snippet, captured)
         slug = slug_for(kw, captured)
         mv = {"slug": slug, "pages": sorted({1, first_page}), "first": first_page,
-              "captured": captured.strftime("%Y. %m. %d. %H:%M"), "source": best[main_dev]}
+              "captured": SD.fmt_time(captured), "source": best[main_dev]}
         entry = {
             "slug": slug, "keyword": kw, "blog": bid,
             "title": post["title"] if post else kw,
@@ -396,8 +387,8 @@ def main():
     print(f"썸네일 {'만듦' if apply else '만들 예정'} {thumbs_made}건" + (f" · 못 만듦 {len(thumbs_failed)}건 (첫 화면으로 대신 보여줘요): {', '.join(thumbs_failed)}" if thumbs_failed else ""))
 
     if apply and (added or merged or thumbs_made):
-        save_data(src, m, captures)
-        print("data.js 갱신 완료")
+        save_data(site, captures)
+        print("site.json 갱신 완료")
     elif not apply:
         print("(미리보기예요. 반영하려면 --apply)")
 
