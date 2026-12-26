@@ -5,8 +5,10 @@
   private/mrt/          마이리얼트립 '주문일괄다운' 파일(.zip 또는 .xlsx)을 그대로 모아 둬요.
   private/sesigan.tsv   세시간전 '예상 수익 현황'을 옮겨 적은 표 (구분, 판매금액, 수익 / 0이면 취소)
                         "# clicks<TAB>숫자" 줄에 누적 클릭 수를 적어 두면 전환율을 계산해요.
+                        "# asOf<TAB>YYYY-MM-DD" 줄에 옮겨 적은 날을 적어요 (없으면 마이리얼트립 파일을 받은 날).
 
-마이리얼트립은 매달 '최근 3개월'만 받아서 private/mrt 에 넣으면 돼요.
+마이리얼트립은 분기마다 최근 12개월(3개월씩 4개)을 다시 받아 private/mrt 에 넣어요.
+환불이 늦게 들어온 예전 예약까지 반영하려면 겹치는 기간을 새로 받아야 해요.
 파일 이름의 기간(주문일괄다운_시작_끝_받은날)을 읽어서, 기간이 겹치는 날짜는
 가장 최근에 받은 파일 기준으로 계산해요. 환불은 원래 예약일 줄에 음수로 들어와요.
 
@@ -154,16 +156,18 @@ def _gaps(periods):
 def sesigan_summary():
     if not os.path.exists(SESIGAN):
         return None
-    clicks, rows = None, []
+    clicks, as_of, rows = None, None, []
     for line in open(SESIGAN, encoding="utf-8"):
         line = line.rstrip("\n")
         if line.startswith("# clicks"):
             clicks = int(line.split("\t")[1].replace(",", ""))
+        elif line.startswith("# asOf"):
+            as_of = line.split("\t")[1].strip()
         elif line and not line.startswith("#") and not line.startswith("구분"):
             p, s, e = line.split("\t")[:3]
             rows.append((p, int(s.replace(",", "")), int(e.replace(",", ""))))
     ok = [r for r in rows if r[1] > 0]
-    return {"sales": sum(r[1] for r in ok), "orders": len(ok), "all": len(rows), "clicks": clicks,
+    return {"sales": sum(r[1] for r in ok), "orders": len(ok), "all": len(rows), "clicks": clicks, "asOf": as_of,
             "rate": round(len(ok) / clicks * 100, 1) if clicks else None}
 
 
@@ -182,16 +186,25 @@ def apply(mrt, ses):
             sales["platforms"].append(p); plats[key] = p
         return plats[key]
     got = dt.datetime.strptime(mrt["got"], "%Y%m%d")
-    sales["asOf"] = got.strftime("%Y-%m-%d")
+    got = got.strftime("%Y-%m-%d")
     sales["topCategories"] = [k for k in mrt["cats"]][:2]
     m = plat("myrealtrip")
-    m.update({"sales": mrt["sales"], "orders": mrt["orders"], "clicks": None, "rate": None})
+    m.update({"sales": mrt["sales"], "orders": mrt["orders"], "basis": SD.NET_BASIS["myrealtrip"], "asOf": got})
+    m.setdefault("sourceUrl", None)
     basis = (f"마이리얼트립: 주문일괄다운 {mrt['first'][:7].replace('-', '.')}~{mrt['last'].replace('-', '.')} ({mrt['rows']}행), "
              f"환불 반영 순판매금액 · 환불 안 된 예약 {mrt['orders']}건")
     if ses:
         s_ = plat("sesigan")
-        s_.update({"sales": ses["sales"], "orders": ses["orders"], "clicks": ses["clicks"] or None, "rate": ses["rate"]})
+        s_.update({"sales": ses["sales"], "orders": ses["orders"], "basis": SD.NET_BASIS["sesigan"], "asOf": ses["asOf"] or got})
+        s_.setdefault("sourceUrl", None)
+        # 전환율은 같은 날 함께 본 주문·클릭으로만 계산해요. 자동 수집한 값이 더 최신이면 그대로 둬요
+        if ses["clicks"] and s_["asOf"] >= (s_.get("conversion") or {}).get("asOf", ""):
+            s_["conversion"] = {"orders": ses["orders"], "clicks": ses["clicks"], "basis": SD.CONVERSION_BASIS["sesigan"],
+                                "asOf": s_["asOf"], "sourceUrl": (s_.get("conversion") or {}).get("sourceUrl")}
         basis += f" / 세시간전: 정상 {ses['orders']}건 판매금액 합" + (f", 클릭 {ses['clicks']:,} → 전환율 {ses['rate']}%" if ses["rate"] is not None else "")
+    for p in plats.values():
+        p.pop("clicks", None); p.pop("rate", None)
+    SD.sync_sales_asof(sales)
     sales["basis"] = basis
     SD.save(site)
 

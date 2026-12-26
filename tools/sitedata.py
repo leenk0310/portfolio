@@ -13,7 +13,8 @@ SITE_JSON = os.path.join(ROOT, "data", "site.json")
 CAP_DIR = os.path.join(ROOT, "assets", "captures")
 PDF_DIR = os.path.join(ROOT, "assets", "pdfs")
 KST = dt.timezone(dt.timedelta(hours=9))
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 1          # data/site.json 형식
+METRICS_VERSION = 2         # inbox/metrics.json 형식 (docs/data-spec.md)
 
 # 판매 플랫폼: key → (화면 이름, 숫자 공개 여부)
 # 공개 불가 플랫폼(운영정책상 통계 외부 공개 금지)은 이름과 안내 문구만 남고,
@@ -26,6 +27,35 @@ PLATFORMS = {
 }
 PRIVATE_NOTE = "규정상 수치 공개 불가"
 NUMBER_FIELDS = ("sales", "orders", "clicks", "rate")
+
+# 집계 기준(basis): 같은 이름의 숫자라도 기준이 다르면 다른 숫자예요. 기준이 바뀌면 사람이 확인해야 반영돼요.
+BASES = {
+    "mrt-order-export-net": "주문일괄다운 엑셀 · 취소·환불을 뺀 순판매금액과 예약 수",
+    "sesigan-expected-net": "예상 수익 현황 · 정상 건의 판매금액 합과 건수",
+    "mrt-mylinks-cumulative": "마이링크 성과 · 링크 생성일부터 누적, 거래액은 취소·환불 포함",
+    "sesigan-dashboard": "세시간전 성과 화면 · 정상 건수, 누적 클릭, 수익대상 금액",
+    "naver-blog-public": "로그인하지 않은 블로그 공개 화면",
+    "naver-blog-admin": "블로그 관리자 화면 (비공개 글 포함)",
+    "legacy-unverified": "v1 때 넣은 값 (출처 기록 없음)",
+}
+NET_BASIS = {"myrealtrip": "mrt-order-export-net", "sesigan": "sesigan-expected-net"}
+CONVERSION_BASIS = {"sesigan": "sesigan-dashboard"}   # 전환율을 공개하는 플랫폼
+BLOG_BASES = ("naver-blog-public", "naver-blog-admin", "legacy-unverified")
+BLOG_FIELDS = ("neighbors", "posts", "views")
+# 공개 파일(site.json)에 절대 들어가면 안 되는 참고값 이름
+REFERENCE_ONLY = ("grossSales", "bookings", "eligibleAmount", "linkCount", "categories", "topLinks", "activity")
+
+
+def url_ok(v):
+    """출처 주소: https, 물음표·# 뒤 꼬리표 없음(파트너 번호 등이 섞이지 않게)"""
+    return v is None or bool(re.match(r"^https://[^\s?#]+$", str(v)))
+
+
+def sync_sales_asof(sales):
+    """sales.asOf = 판매금액 기준일 중 가장 오래된 날 (합계를 실제보다 최신처럼 보이지 않게)"""
+    ds = [p["asOf"] for p in sales.get("platforms", []) if p.get("sales") is not None and p.get("asOf")]
+    if ds:
+        sales["asOf"] = min(ds)
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 DATETIME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$")
@@ -93,6 +123,12 @@ def validate(site, check_files=True):
                 p.append(f"{w} {b['id']}: {k}는 0 이상의 숫자 또는 null이어야 해요")
         if b.get("statsAsOf") is not None and not DATE_RE.match(str(b["statsAsOf"])):
             p.append(f"{w} {b['id']}: statsAsOf는 YYYY-MM-DD 형식이어야 해요")
+        for k, v in (b.get("asOf") or {}).items():
+            if k not in BLOG_FIELDS or not DATE_RE.match(str(v)):
+                p.append(f"{w} {b['id']}: asOf.{k}는 YYYY-MM-DD 형식이어야 해요")
+        for k, v in (b.get("basis") or {}).items():
+            if k not in BLOG_FIELDS or v not in BLOG_BASES:
+                p.append(f"{w} {b['id']}: basis.{k}가 정해진 기준이 아니에요 ({v})")
 
     sales = site.get("sales") or {}
     if sales.get("asOf") is not None and not DATE_RE.match(str(sales["asOf"])):
@@ -105,11 +141,31 @@ def validate(site, check_files=True):
         public = PLATFORMS[pl["key"]][1]
         if not public:
             leaked = [k for k in NUMBER_FIELDS if pl.get(k) is not None]
+            leaked += [k for k in pl if k not in ("key", "name", "note", "public") and k not in NUMBER_FIELDS]
             if leaked or pl.get("public"):
                 p.append(f"{w}: 공개 불가 플랫폼이라 숫자({', '.join(leaked) or 'public'})를 넣을 수 없어요")
         for k in NUMBER_FIELDS:
             if not _num(pl.get(k)):
                 p.append(f"{w}: {k}는 0 이상의 숫자 또는 null이어야 해요")
+        if not public:
+            continue
+        bad = [k for k in REFERENCE_ONLY if k in pl or k in (pl.get("conversion") or {})]
+        if bad:
+            p.append(f"{w}: 참고값({', '.join(bad)})은 공개 파일에 넣을 수 없어요")
+        if pl.get("sales") is not None and pl.get("basis") != NET_BASIS[pl["key"]]:
+            p.append(f"{w}: 판매금액의 basis는 {NET_BASIS[pl['key']]}여야 해요 ({pl.get('basis')})")
+        if pl.get("sales") is not None and not DATE_RE.match(str(pl.get("asOf", ""))):
+            p.append(f"{w}: asOf는 YYYY-MM-DD 형식이어야 해요")
+        if not url_ok(pl.get("sourceUrl")):
+            p.append(f"{w}: sourceUrl은 꼬리표(?·#) 없는 https 주소여야 해요")
+        cv = pl.get("conversion")
+        if cv is not None:
+            if pl["key"] not in CONVERSION_BASIS or cv.get("basis") != CONVERSION_BASIS[pl["key"]]:
+                p.append(f"{w}: 이 플랫폼·기준의 전환율은 공개하지 않아요")
+            if not (isinstance(cv.get("orders"), int) and isinstance(cv.get("clicks"), int) and 0 <= cv["orders"] <= cv["clicks"] and cv["clicks"] > 0):
+                p.append(f"{w}: 전환율의 주문·클릭 수가 이상해요")
+            if not DATE_RE.match(str(cv.get("asOf", ""))) or not url_ok(cv.get("sourceUrl")):
+                p.append(f"{w}: 전환율의 asOf·sourceUrl 형식이 달라요")
 
     slugs = set()
     for i, c in enumerate(site.get("captures") or []):

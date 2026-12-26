@@ -117,6 +117,7 @@
   .asof{font-size:12.5px; color:var(--muted); background:#fff; border:1px solid var(--line); border-radius:999px; padding:8px 13px; white-space:nowrap}
   /* 마지막 갱신이 오래되면 점 하나로만 알려요 (숫자는 그대로 보여줌) */
   .asof.stale::before{content:""; display:inline-block; width:6px; height:6px; border-radius:50%; background:#d9a441; margin-right:7px; vertical-align:1px}
+  .stack-top .lbl em{font-style:normal; font-size:11.5px; font-weight:600; color:var(--faint); margin-left:4px}
   .stats-asof{margin:6px 0 0; font-size:11.5px; color:var(--faint); text-align:right}
   .empty-row{list-style:none; padding:14px 4px; font-size:13px; color:var(--muted)}
   .load-error{margin:0 0 22px; padding:18px 20px; border-radius:var(--r-md); background:#fff; box-shadow:var(--shadow); font-size:14px; color:var(--ink-2)}
@@ -144,8 +145,9 @@
   .sales-platforms li{display:flex; align-items:center; justify-content:space-between; gap:10px; background:rgba(255,255,255,.06); border-radius:14px; padding:12px 14px}
   .sales-platforms b{font-size:14px; font-weight:800}
   .sales-platforms span{font-size:12px; font-weight:650; color:#9fb0c7; text-align:right}
-  .sales-platforms span.amt{font-size:13.5px; font-weight:800; color:#fff}
+  .sales-platforms span.amt{font-size:13.5px; white-space:nowrap; flex:none; font-weight:800; color:#fff}
   .sales-platforms i{font-style:normal}
+  .sales-platforms b em{display:block; margin-top:2px; font-style:normal; font-size:11.5px; font-weight:600; color:#9fb0c7; line-height:1.45}
   .sales-platforms .flip{cursor:pointer; transition:background .15s; outline:none}
   .sales-platforms .flip .r{display:none; color:#f2a382}
   .sales-platforms .flip .r.none{color:#8a9ab0; font-weight:650; font-size:12px}
@@ -444,7 +446,7 @@
     <section class="sales reveal" aria-label="판매 성과">
       <div class="sales-main">
         <p class="sales-eyebrow">CPA 판매 성과 <span id="sales-sample"></span></p>
-        <div class="sales-label">제휴 링크로 만든 누적 판매금액</div>
+        <div class="sales-label">제휴 링크로 만든 누적 판매금액 · 취소·환불 제외</div>
         <div class="sales-big num" id="sales-total"></div>
         <p class="sales-lead">검색으로 들어와 결제로 나가는 길을 글 한 편에 설계해요.</p>
         <div class="sales-stats">
@@ -583,11 +585,15 @@ function normalize(raw){
     color: hex(b.color, '#8b95a1'), ink: hex(b.ink, hex(b.color, '#4e5968')), soft: hex(b.soft, '#f2f4f6'),
     identity: str(b.identity), tags: arr(b.tags).filter(t => str(t)),
     posts: num(b.posts), views: num(b.views), neighbors: num(b.neighbors),
+    asOf: Object.fromEntries(['posts','views','neighbors'].map(k => [k, ymd((b.asOf || {})[k]) || ymd(b.statsAsOf)])),   // 항목별 기준일
+    basis: b.basis && typeof b.basis === 'object' ? b.basis : {},
     featured: arr(b.featured).filter(f => f && str(f.title)).map(f => ({ ...f, type: str(f.type) })),
   }));
   const sales = d.sales && typeof d.sales === 'object' ? d.sales : {};
   const platforms = arr(sales.platforms).filter(p => p && str(p.name)).map(p => ({
-    ...p, sales: num(p.sales), orders: num(p.orders), clicks: num(p.clicks), rate: num(p.rate),
+    ...p, sales: num(p.sales), orders: num(p.orders), asOf: ymd(p.asOf) || ymd(sales.asOf),
+    // 전환율은 같은 화면·같은 날의 주문과 클릭이 다 있을 때만
+    conversion: p.conversion && num(p.conversion.orders) !== null && num(p.conversion.clicks) ? { ...p.conversion, asOf: ymd(p.conversion.asOf) } : null,
   }));
   const pagesOf = v => { const ps = arr(v).filter(n => Number.isInteger(n) && n > 0); return ps.length ? ps : [1]; };
   const captures = arr(d.captures).filter(c => c && str(c.slug) && str(c.keyword) && str(c.blog)).map(c => ({
@@ -665,16 +671,20 @@ $('sales-orders').textContent = orders ? `${fmt(orders)}건${plus}` : '—';
 const aov = orders && totalSales ? won(Math.round(totalSales / orders)) : null;
 $('sales-aov').textContent = aov ? `${aov.v}${aov.u}` : '—';
 $('sales-top').textContent = S.sales.topCategories.join('·') || '—';
-const sAsOf = ymd(S.sales.asOf) || upd;
-$('sales-note').textContent = `${sAsOf ? sAsOf + ' 기준 · ' : ''}규정상 수치를 공개할 수 없는 플랫폼은 합계에서 뺐어요`;
+// 플랫폼마다 기준일이 다르면 합계에 날짜 하나를 붙이지 않고, 각 줄의 기준일을 보게 해요
+const sDates = [...new Set(pub.map(p => p.asOf).filter(Boolean))].sort();
+const sWhen = sDates.length > 1 ? '플랫폼별 기준일까지 더한 값이에요. ' : sDates.length ? sDates[0] + ' 기준 · ' : '';
+$('sales-note').textContent = `${sWhen}규정상 수치를 공개할 수 없는 플랫폼은 합계에서 뺐어요`;
 $('sales-platforms').innerHTML = S.sales.platforms.map(p => {
   const w = p.sales !== null ? won(p.sales, p.salesAtLeast) : null;
   const right = w ? `누적 ${w.v}${w.u}${p.salesAtLeast ? '+' : ''}` : (p.note || '규정상 수치 공개 불가');
-  // 전환율: rate가 있으면 그 값, 없고 클릭·주문을 알면 계산, 둘 다 없으면 '데이터 없음'
-  const rate = p.rate !== null ? p.rate : (p.clicks && p.orders !== null ? p.orders / p.clicks * 100 : null);
+  const c = p.conversion;
   if(w){
-    const r = rate !== null ? `<i class="r">전환율 ${rate.toFixed(1)}%</i>` : `<i class="r none">전환율 데이터 없음</i>`;
-    return `<li class="flip" tabindex="0" title="전환율 보기"><b>${esc(p.name)}</b><span class="amt"><i class="s">${esc(right)}</i>${r}</span></li>`;
+    const r = c ? `<i class="r">전환율 ${(c.orders / c.clicks * 100).toFixed(1)}%</i>` : `<i class="r none">전환율 데이터 없음</i>`;
+    // 앞면: 판매금액의 기준일 / 뒷면: 전환율을 무엇으로 나눴는지
+    const s1 = `<i class="s">${[p.orders !== null ? `주문 ${fmt(p.orders)}건` : '', p.asOf ? p.asOf + ' 기준' : ''].filter(Boolean).join(' · ')}</i>`;
+    const s2 = c ? `<i class="r">정상 주문 ${fmt(c.orders)}건 ÷ 클릭 ${fmt(c.clicks)}회${c.asOf ? ' · ' + c.asOf + ' 기준' : ''}</i>` : s1.replace('class="s"', 'class="r"');
+    return `<li class="flip" tabindex="0" title="전환율 보기"><b>${esc(p.name)}<em>${s1}${s2}</em></b><span class="amt"><i class="s">${esc(right)}</i>${r}</span></li>`;
   }
   return `<li><b>${esc(p.name)}</b><span>${esc(right)}</span></li>`;
 }).join('') || '<li><b>판매 성과</b><span>집계 준비 중</span></li>';
@@ -704,15 +714,18 @@ function stackHTML(label, key, unit, sample){
   const segs = known.map(b => `<span style="width:0;background:${b.color}" data-w="${(b[key]/total*100).toFixed(2)}" title="${b.id} ${fmt(b[key])}${unit}"></span>`).join('');
   const legend = S.blogs.map(b => `
     <div><i style="background:${b.color}"></i><span class="nm">${b.id}<em>${esc(b.name)}</em></span><b>${b[key] !== null ? fmt(b[key]) + unit : '—'}</b><span class="pct">${b[key] !== null && sum ? Math.round(b[key]/total*100) + '%' : ''}</span></div>`).join('');
+  const ds = known.map(b => b.asOf[key]).filter(Boolean).sort();
+  const when = !ds.length ? '' : ds[0] === ds[ds.length - 1] ? ds[0] + ' 기준' : `${ds[0]}~${ds[ds.length - 1].slice(5)} 기준`;
   return `<div class="stack-block">
-    <div class="stack-top"><span class="lbl">${label} ${sample ? SAMPLE : ''}</span><span class="total num ${sample ? 'is-sample' : ''}">${sum ? fmt(sum) : '—'}<small>${sum ? unit : ''}</small></span></div>
+    <div class="stack-top"><span class="lbl">${label}${when ? ` <em>${when}</em>` : ''} ${sample ? SAMPLE : ''}</span><span class="total num ${sample ? 'is-sample' : ''}">${sum ? fmt(sum) : '—'}<small>${sum ? unit : ''}</small></span></div>
     <div class="stack ${sample ? 'is-sample' : ''}" role="img" aria-label="${label} 채널별 비중">${segs}</div>
     <div class="legend">${legend}</div>
   </div>`;
 }
-const statsDates = [...new Set(S.blogs.map(b => ymd(b.statsAsOf)).filter(Boolean))].sort();
-$('stacks').innerHTML = stackHTML('누적 방문자', 'views', '명', false) + stackHTML('누적 포스팅', 'posts', '편', false)
-  + (statsDates.length ? `<p class="stats-asof">블로그 수치 ${statsDates[statsDates.length - 1]} 기준</p>` : '');
+// 글 수를 모두 공개 화면에서 센 뒤에는 이름도 '공개 포스팅'으로 바꿔요
+const pubPosts = S.blogs.length && S.blogs.every(b => b.posts === null || b.basis.posts === 'naver-blog-public');
+const postLabel = pubPosts ? '공개 포스팅' : '누적 포스팅';
+$('stacks').innerHTML = stackHTML('누적 방문자', 'views', '명', false) + stackHTML(postLabel, 'posts', '편', false);
 
 
 /* ---------- channel cards ---------- */
@@ -726,6 +739,13 @@ function featItem(f, b){
     ? `<li><a href="${f.url}" target="_blank" rel="noopener">${inner}<span class="arrow" aria-hidden="true">↗</span></a></li>`
     : `<li><div class="row">${inner}</div></li>`;
 }
+/* 세 숫자의 기준일이 같으면 한 번만, 다르면 항목별로 적어요 */
+function asofLine(b){
+  const it = [[postLabel.slice(3), b.posts, b.asOf.posts], ['방문자', b.views, b.asOf.views], ['이웃', b.neighbors, b.asOf.neighbors]].filter(x => x[1] !== null && x[2]);
+  if(!it.length) return '';
+  const same = it.every(x => x[2] === it[0][2]);
+  return `<p class="stats-asof">${same ? it[0][2] + ' 기준' : it.map(x => `${x[0]} ${x[2].slice(5)}`).join(' · ') + ' 기준'}</p>`;
+}
 $('chan-grid').innerHTML = S.blogs.map(b => `
   <article class="chan-card reveal" style="--c:${b.color};--ci:${b.ink || b.color};--cs:${b.soft || '#f2f4f6'}">
     <div class="bar"></div>
@@ -737,10 +757,11 @@ $('chan-grid').innerHTML = S.blogs.map(b => `
       <p class="identity">${esc(b.identity)}</p>
       <div class="tags">${b.tags.map(t => `<span>#${esc(t)}</span>`).join('')}</div>
       <div class="chan-stats">
-        <div><span>누적 포스팅</span><b>${fmt(b.posts)}${b.posts !== null ? '<small>편</small>' : ''}</b></div>
+        <div><span>${postLabel}</span><b>${fmt(b.posts)}${b.posts !== null ? '<small>편</small>' : ''}</b></div>
         <div><span>누적 방문자</span><b>${fmt(b.views)}${b.views !== null ? '<small>명</small>' : ''}</b></div>
         <div><span>이웃</span><b>${fmt(b.neighbors)}${b.neighbors !== null ? '<small>명</small>' : ''}</b></div>
       </div>
+      ${asofLine(b)}
       <p class="feat-title">분야별 대표 글</p>
       ${b.featured.length ? `<ul class="feat">${b.featured.map(f => featItem(f, b)).join('')}</ul>` : '<p class="empty-row">대표 글을 준비하고 있어요</p>'}
     </div>

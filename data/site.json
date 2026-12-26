@@ -52,7 +52,17 @@
           "url": "https://blog.naver.com/travel24bella/224439304271",
           "capture": "daegu-napoli"
         }
-      ]
+      ],
+      "asOf": {
+        "neighbors": "2026-12-01",
+        "posts": "2026-12-01",
+        "views": "2026-12-01"
+      },
+      "basis": {
+        "neighbors": "legacy-unverified",
+        "posts": "legacy-unverified",
+        "views": "legacy-unverified"
+      }
     },
     {
       "id": "leenk0310",
@@ -93,7 +103,17 @@
           "title": "홍대향수공방 우묘상점에서 가을향수 만들기",
           "url": "https://blog.naver.com/leenk0310/224409389451"
         }
-      ]
+      ],
+      "asOf": {
+        "neighbors": "2026-12-01",
+        "posts": "2026-12-01",
+        "views": "2026-12-01"
+      },
+      "basis": {
+        "neighbors": "legacy-unverified",
+        "posts": "legacy-unverified",
+        "views": "legacy-unverified"
+      }
     },
     {
       "id": "nglowphoto",
@@ -146,7 +166,17 @@
           "url": "https://blog.naver.com/nglowphoto/224149888506",
           "capture": "cheongna-costco-pistachio"
         }
-      ]
+      ],
+      "asOf": {
+        "neighbors": "2026-12-01",
+        "posts": "2026-12-01",
+        "views": "2026-12-01"
+      },
+      "basis": {
+        "neighbors": "legacy-unverified",
+        "posts": "legacy-unverified",
+        "views": "legacy-unverified"
+      }
     }
   ],
   "sales": {
@@ -162,16 +192,25 @@
         "name": "마이리얼트립",
         "sales": 42916827,
         "orders": 251,
-        "clicks": null,
-        "rate": null
+        "basis": "mrt-order-export-net",
+        "asOf": "2026-12-01",
+        "sourceUrl": null
       },
       {
         "key": "sesigan",
         "name": "세시간전",
         "sales": 4528713,
         "orders": 82,
-        "clicks": 1358,
-        "rate": 6.0
+        "basis": "sesigan-expected-net",
+        "asOf": "2026-12-01",
+        "sourceUrl": null,
+        "conversion": {
+          "orders": 82,
+          "clicks": 1358,
+          "basis": "sesigan-dashboard",
+          "asOf": "2026-12-01",
+          "sourceUrl": null
+        }
       },
       {
         "key": "shoppingconnect",
