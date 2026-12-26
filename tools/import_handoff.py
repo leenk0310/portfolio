@@ -18,6 +18,7 @@
 - 집계 기준(basis)이 바뀐 값은 조금만 달라도 '기준 변경'으로 따로 적고 멈춰요
   (사용자 확인 후 --accept-basis blogs 또는 blogs.leenk0310.posts 처럼 자리를 지정해 반영).
 - 마이링크 거래액처럼 기준이 다른 참고값은 private/metrics_ledger.json 에만 남아요.
+- 이미지 캡처는 inbox/rank_checks/ 에 '노출됨' 기록이 있어야 받아요 (노출 안 된 화면이 올라가는 것 방지).
 - 형식이 틀린 값은 건너뛰고, 나머지는 반영해요. site.json 은 검사를 통과해야만 저장돼요.
 """
 import datetime as dt
@@ -401,12 +402,46 @@ def make_view(path, ext, slug, blog, mobile, names, title, apply):
     return {"slug": slug, "pages": [1], "pdf": False}
 
 
-def merge_captures(site, cap_dir, sidecar, rep, apply):
+RANK_SLOTS = {"30m": "30분 뒤", "1d": "1일 뒤"}
+
+
+def read_rank_checks(folder, rep):
+    """발행 뒤 상위노출 확인 기록(글 하나 = 파일 하나) → {캡처 파일 이름: 기록}. 기록 자체는 공개하지 않아요."""
+    out = {}
+    for f in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if not f.endswith(".json"):
+            continue
+        try:
+            d = json.load(open(os.path.join(folder, f), encoding="utf-8"))
+            blog, url, checks = d["blog"], d["postUrl"], d["checks"]
+            if d.get("type") != "rank-check" or not isinstance(checks, list):
+                raise ValueError("type 또는 checks")
+            if not re.fullmatch(r"https://blog\.naver\.com/" + re.escape(blog) + r"/\d+", url):
+                raise ValueError("postUrl")
+            tally = {}
+            for c in checks:
+                if c["slot"] not in RANK_SLOTS or not isinstance(c["exposed"], bool):
+                    raise ValueError("slot 또는 exposed")
+                n = tally.setdefault(c["slot"], [0, 0])
+                n[0] += c["exposed"]; n[1] += 1
+                if c.get("file"):
+                    out[SC.nfc(c["file"])] = {"exposed": c["exposed"], "keyword": c["keyword"], "blog": blog, "postUrl": url,
+                                              "title": d.get("title", ""), "postDate": str(d.get("publishedAt", ""))[:10]}
+        except (ValueError, KeyError, TypeError, AttributeError) as e:
+            rep.skipped.append(f"확인 기록 {f}: 형식이 달라요 ({e})")
+            continue
+        rep.reference.append(f"상위노출 확인 · {d.get('title') or url}: " + (" · ".join(
+            f"{RANK_SLOTS[k]} {tally[k][0]}/{tally[k][1]}개 노출" for k in RANK_SLOTS if k in tally) or "아직 확인 전"))
+    return out
+
+
+def merge_captures(site, cap_dir, sidecar, rep, apply, ranks=None):
     files = sorted(f for f in os.listdir(cap_dir) if not f.startswith(".")) if os.path.isdir(cap_dir) else []
     hints = {}
     for h in sidecar if isinstance(sidecar, list) else []:
         if isinstance(h, dict) and h.get("file"):
             hints[SC.nfc(h["file"])] = h
+    ranks = ranks or {}
     blogs = {b["id"]: b for b in site.get("blogs", [])}
     names = {b["id"]: [b["name"], b["id"]] + (site.get("captureAliases") or {}).get(b["id"], []) for b in blogs.values()}
     caps = site.setdefault("captures", [])
@@ -431,11 +466,24 @@ def merge_captures(site, cap_dir, sidecar, rep, apply):
         captured = SD.fmt_time(d) if m["hm"] else m["date"]
         mobile = (m["dev"] or "pc").lower() == "mobile"
         label = "모바일" if mobile else "PC"
-        hint = hints.get(fn, {})
+        rank = ranks.get(fn)
+        if rank and (rank["blog"] != blog or SC.squash(str(rank["keyword"])) != SC.squash(kw)):
+            rep.held.append(f"캡처 {fn}: 확인 기록의 블로그·키워드와 파일 이름이 달라요")
+            continue
+        if rank and not rank["exposed"]:
+            rep.held.append(f"캡처 {fn}: 노출되지 않았다고 기록된 화면이라 올리지 않아요")
+            continue
+        if ext != "pdf" and not rank:
+            rep.held.append(f"캡처 {fn}: 노출 확인 기록이 없어요 (inbox/rank_checks 확인)")
+            continue
+        hint = hints.get(fn) or rank or {}
         path = os.path.join(cap_dir, f)
         key = (SC.squash(kw), blog)
         entry = next((c for c in caps if (SC.squash(c["keyword"]), c["blog"]) == key), None)
 
+        if entry and rank and entry.get("postUrl") and entry["postUrl"] != rank["postUrl"]:
+            rep.held.append(f"캡처 {fn}: 이 키워드에는 이미 다른 글의 카드가 있어요 — 새 글로 바꿀지 확인 필요")
+            continue
         if entry:
             views = entry.get("views") or [dict({"label": "PC", "slug": entry["slug"], "pages": entry["pages"],
                                                  "captured": entry["captured"], "source": entry.get("source", "")},
@@ -521,7 +569,8 @@ def main():
     ledger = json.load(open(LEDGER, encoding="utf-8")) if os.path.exists(LEDGER) else {}
     merge_sales(site, metrics.get("sales"), rep, opt, ledger)
     merge_blogs(site, metrics.get("blogs"), rep, opt)
-    used = merge_captures(site, os.path.join(inbox, "captures"), metrics.get("captures"), rep, apply)
+    used = merge_captures(site, os.path.join(inbox, "captures"), metrics.get("captures"), rep, apply,
+                          read_rank_checks(os.path.join(inbox, "rank_checks"), rep))
 
     when = SD.now().strftime("%Y-%m-%d %H:%M")
     if apply and rep.applied:

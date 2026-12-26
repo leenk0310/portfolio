@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "contactEmail": "leenk0310@naver.com",
   "blogs": [
     {
@@ -180,12 +180,12 @@
     }
   ],
   "sales": {
-    "asOf": "2026-12-01",
+    "asOf": "2026-12-26",
     "topCategories": [
       "숙소",
       "투어"
     ],
-    "basis": "마이리얼트립: 주문일괄다운 2024.10~2026.12.13 (472행), 환불 반영 순판매금액 · 환불 안 된 예약 254건 / 세시간전: 정상 82건 판매금액 합, 취소 포함 예약 90건 ÷ 클릭 1,358회 = 전환율 6.6%",
+    "basis": "마이리얼트립: 주문일괄다운 2024.10~2026.12.13 (472행), 환불 반영 순판매금액 · 환불 안 된 예약 254건 / 세시간전: 정상 84건 판매금액 합, 취소 포함 예약 92건 ÷ 클릭 1,445회 = 전환율 6.4%",
     "platforms": [
       {
         "key": "myrealtrip",
@@ -206,16 +206,16 @@
       {
         "key": "sesigan",
         "name": "세시간전",
-        "sales": 4528713,
-        "orders": 82,
+        "sales": 4420709,
+        "orders": 84,
         "basis": "sesigan-expected-net",
-        "asOf": "2026-12-01",
+        "asOf": "2026-12-26",
         "sourceUrl": null,
         "conversion": {
-          "bookings": 90,
-          "clicks": 1358,
+          "bookings": 92,
+          "clicks": 1445,
           "basis": "sesigan-dashboard",
-          "asOf": "2026-12-01",
+          "asOf": "2026-12-26",
           "sourceUrl": null
         }
       },
