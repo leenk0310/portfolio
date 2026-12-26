@@ -33,13 +33,14 @@ BASES = {
     "mrt-order-export-net": "주문일괄다운 엑셀 · 취소·환불을 뺀 순판매금액과 예약 수",
     "sesigan-expected-net": "예상 수익 현황 · 정상 건의 판매금액 합과 건수",
     "mrt-mylinks-cumulative": "마이링크 성과 · 링크 생성일부터 누적, 거래액은 취소·환불 포함",
-    "sesigan-dashboard": "세시간전 성과 화면 · 정상 건수, 누적 클릭, 수익대상 금액",
+    "sesigan-dashboard": "세시간전 성과 화면 · 전체 건수(취소 포함)·정상 건수·누적 클릭·수익대상 금액",
     "naver-blog-public": "로그인하지 않은 블로그 공개 화면",
     "naver-blog-admin": "블로그 관리자 화면 (비공개 글 포함)",
     "legacy-unverified": "v1 때 넣은 값 (출처 기록 없음)",
 }
 NET_BASIS = {"myrealtrip": "mrt-order-export-net", "sesigan": "sesigan-expected-net"}
-CONVERSION_BASIS = {"sesigan": "sesigan-dashboard"}   # 전환율을 공개하는 플랫폼
+# 전환율 = 취소를 포함한 예약 ÷ 클릭 (글이 예약까지 이어졌는지를 보는 값이라 취소를 빼지 않아요)
+CONVERSION_BASIS = {"myrealtrip": "mrt-mylinks-cumulative", "sesigan": "sesigan-dashboard"}
 BLOG_BASES = ("naver-blog-public", "naver-blog-admin", "legacy-unverified")
 BLOG_FIELDS = ("neighbors", "posts", "views")
 # 공개 파일(site.json)에 절대 들어가면 안 되는 참고값 이름
@@ -149,7 +150,7 @@ def validate(site, check_files=True):
                 p.append(f"{w}: {k}는 0 이상의 숫자 또는 null이어야 해요")
         if not public:
             continue
-        bad = [k for k in REFERENCE_ONLY if k in pl or k in (pl.get("conversion") or {})]
+        bad = [k for k in REFERENCE_ONLY if k in pl or (k != "bookings" and k in (pl.get("conversion") or {}))]
         if bad:
             p.append(f"{w}: 참고값({', '.join(bad)})은 공개 파일에 넣을 수 없어요")
         if pl.get("sales") is not None and pl.get("basis") != NET_BASIS[pl["key"]]:
@@ -162,8 +163,8 @@ def validate(site, check_files=True):
         if cv is not None:
             if pl["key"] not in CONVERSION_BASIS or cv.get("basis") != CONVERSION_BASIS[pl["key"]]:
                 p.append(f"{w}: 이 플랫폼·기준의 전환율은 공개하지 않아요")
-            if not (isinstance(cv.get("orders"), int) and isinstance(cv.get("clicks"), int) and 0 <= cv["orders"] <= cv["clicks"] and cv["clicks"] > 0):
-                p.append(f"{w}: 전환율의 주문·클릭 수가 이상해요")
+            if not (isinstance(cv.get("bookings"), int) and isinstance(cv.get("clicks"), int) and 0 <= cv["bookings"] <= cv["clicks"] and cv["clicks"] > 0):
+                p.append(f"{w}: 전환율의 예약·클릭 수가 이상해요")
             if not DATE_RE.match(str(cv.get("asOf", ""))) or not url_ok(cv.get("sourceUrl")):
                 p.append(f"{w}: 전환율의 asOf·sourceUrl 형식이 달라요")
 

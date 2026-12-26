@@ -75,12 +75,12 @@ def is_num(v):
 # ---------- 수치 ----------
 # 판매 수치는 '한 화면에서 같은 날 본 값' 묶음(block)으로 받아요.
 #   net      = 사이트 합계에 쓰는 순판매 (분기 1회, 엑셀 등 원본으로 계산한 값만)
-#   activity = 성과 화면에서 자동으로 모으는 값 (참고용. 세시간전 전환율만 사이트에 나가요)
+#   activity = 성과 화면에서 자동으로 모으는 값 (전환율 = bookings(취소 포함) ÷ clicks 만 사이트에 나가요)
 FIELDS = {
     ("myrealtrip", "net"): ("netSales", "netOrders"),
     ("sesigan", "net"): ("netSales", "netOrders"),
     ("myrealtrip", "activity"): ("grossSales", "bookings", "clicks", "linkCount"),
-    ("sesigan", "activity"): ("validOrders", "clicks", "eligibleAmount"),
+    ("sesigan", "activity"): ("bookings", "validOrders", "clicks", "eligibleAmount"),
 }
 ACTIVITY_BASIS = {"myrealtrip": "mrt-mylinks-cumulative", "sesigan": "sesigan-dashboard"}
 CATEGORIES = ("숙소", "투어", "티켓", "액티비티", "스냅촬영", "여행편의", "마이심", "교통", "렌터카", "미분류")
@@ -242,13 +242,13 @@ def merge_activity(site_plat, ledger, name, path, b, plat, rep, opt):
     ledger[path] = {"values": {**(old.get("values") or {}), **vals}, "basis": b["basis"], "definitions": {**old_defs, **defs},
                     "asOf": b["asOf"], "sourceUrl": b.get("sourceUrl"), **extra}
     rep.reference.append(f"{name} ({b['asOf']} 기준, 사이트 합계에는 안 씀): " + " · ".join(f"{k} {v:,}" for k, v in vals.items()))
-    if plat in SD.CONVERSION_BASIS and vals.get("clicks") and vals.get("validOrders") is not None:
-        if vals["validOrders"] > vals["clicks"]:
-            rep.skipped.append(f"{path}: 주문이 클릭보다 많아서 전환율은 계산하지 않았어요")
+    if plat in SD.CONVERSION_BASIS and vals.get("clicks") and vals.get("bookings") is not None:
+        if vals["bookings"] > vals["clicks"]:
+            rep.skipped.append(f"{path}: 예약이 클릭보다 많아서 전환율은 계산하지 않았어요")
             return
-        site_plat["conversion"] = {"orders": vals["validOrders"], "clicks": vals["clicks"], "basis": b["basis"],
+        site_plat["conversion"] = {"bookings": vals["bookings"], "clicks": vals["clicks"], "basis": b["basis"],
                                    "asOf": b["asOf"], "sourceUrl": b.get("sourceUrl")}
-        rep.applied.append(f"{name} 전환율: {vals['validOrders'] / vals['clicks'] * 100:.1f}% (정상 {vals['validOrders']:,}건 ÷ 클릭 {vals['clicks']:,}회, {b['asOf']} 기준)")
+        rep.applied.append(f"{name} 전환율: {vals['bookings'] / vals['clicks'] * 100:.1f}% (예약 {vals['bookings']:,}건(취소 포함) ÷ 클릭 {vals['clicks']:,}회, {b['asOf']} 기준)")
 
 
 def merge_sales(site, m, rep, opt, ledger):

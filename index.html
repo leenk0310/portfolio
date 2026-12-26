@@ -592,8 +592,8 @@ function normalize(raw){
   const sales = d.sales && typeof d.sales === 'object' ? d.sales : {};
   const platforms = arr(sales.platforms).filter(p => p && str(p.name)).map(p => ({
     ...p, sales: num(p.sales), orders: num(p.orders), asOf: ymd(p.asOf) || ymd(sales.asOf),
-    // 전환율은 같은 화면·같은 날의 주문과 클릭이 다 있을 때만
-    conversion: p.conversion && num(p.conversion.orders) !== null && num(p.conversion.clicks) ? { ...p.conversion, asOf: ymd(p.conversion.asOf) } : null,
+    // 전환율 = 예약(취소 포함) ÷ 클릭. 같은 화면·같은 날의 두 값이 다 있을 때만
+    conversion: p.conversion && num(p.conversion.bookings) !== null && num(p.conversion.clicks) ? { ...p.conversion, asOf: ymd(p.conversion.asOf) } : null,
   }));
   const pagesOf = v => { const ps = arr(v).filter(n => Number.isInteger(n) && n > 0); return ps.length ? ps : [1]; };
   const captures = arr(d.captures).filter(c => c && str(c.slug) && str(c.keyword) && str(c.blog)).map(c => ({
@@ -680,10 +680,10 @@ $('sales-platforms').innerHTML = S.sales.platforms.map(p => {
   const right = w ? `누적 ${w.v}${w.u}${p.salesAtLeast ? '+' : ''}` : (p.note || '규정상 수치 공개 불가');
   const c = p.conversion;
   if(w){
-    const r = c ? `<i class="r">전환율 ${(c.orders / c.clicks * 100).toFixed(1)}%</i>` : `<i class="r none">전환율 데이터 없음</i>`;
+    const r = c ? `<i class="r">전환율 ${(c.bookings / c.clicks * 100).toFixed(1)}%</i>` : `<i class="r none">전환율 데이터 없음</i>`;
     // 앞면: 판매금액의 기준일 / 뒷면: 전환율을 무엇으로 나눴는지
     const s1 = `<i class="s">${[p.orders !== null ? `주문 ${fmt(p.orders)}건` : '', p.asOf ? p.asOf + ' 기준' : ''].filter(Boolean).join(' · ')}</i>`;
-    const s2 = c ? `<i class="r">정상 주문 ${fmt(c.orders)}건 ÷ 클릭 ${fmt(c.clicks)}회${c.asOf ? ' · ' + c.asOf + ' 기준' : ''}</i>` : s1.replace('class="s"', 'class="r"');
+    const s2 = c ? `<i class="r">예약 ${fmt(c.bookings)}건(취소 포함) ÷ 클릭 ${fmt(c.clicks)}회${c.asOf ? ' · ' + c.asOf + ' 기준' : ''}</i>` : s1.replace('class="s"', 'class="r"');
     return `<li class="flip" tabindex="0" title="전환율 보기"><b>${esc(p.name)}<em>${s1}${s2}</em></b><span class="amt"><i class="s">${esc(right)}</i>${r}</span></li>`;
   }
   return `<li><b>${esc(p.name)}</b><span>${esc(right)}</span></li>`;

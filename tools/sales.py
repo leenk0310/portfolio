@@ -122,6 +122,7 @@ def mrt_summary():
                 continue  # 더 최근에 받은 파일이 이 날짜를 맡아요
             rows.append({"day": day, "id": g("예약 ID"), "kind": g("주문 구분"),
                          "cat": re.sub(r"^카테고리\((.*)\)$", r"\1", g("상품군")),
+                         "link": str(g("마케팅 링크 ID")).strip() if "마케팅 링크 ID" in ix else "",
                          "sales": float(g("판매 금액") or 0)})
 
     paid = {r["id"] for r in rows if r["kind"] == "결제완료"}
@@ -135,7 +136,7 @@ def mrt_summary():
         "sales": round(sum(r["sales"] for r in rows)),
         "orders": len(paid - refunded),
         "cats": dict(sorted(cats.items(), key=lambda t: -t[1])),
-        "rows": len(rows),
+        "rows": len(rows), "detail": rows,
         "first": days[0] if days else "", "last": days[-1] if days else "",
         "got": max(f["got"] for f in files),
         "gaps": _gaps(covered),
@@ -168,7 +169,7 @@ def sesigan_summary():
             rows.append((p, int(s.replace(",", "")), int(e.replace(",", ""))))
     ok = [r for r in rows if r[1] > 0]
     return {"sales": sum(r[1] for r in ok), "orders": len(ok), "all": len(rows), "clicks": clicks, "asOf": as_of,
-            "rate": round(len(ok) / clicks * 100, 1) if clicks else None}
+            "rate": round(len(rows) / clicks * 100, 1) if clicks else None}   # 전환율은 취소 포함
 
 
 # ---------- data/site.json ----------
@@ -197,11 +198,11 @@ def apply(mrt, ses):
         s_ = plat("sesigan")
         s_.update({"sales": ses["sales"], "orders": ses["orders"], "basis": SD.NET_BASIS["sesigan"], "asOf": ses["asOf"] or got})
         s_.setdefault("sourceUrl", None)
-        # 전환율은 같은 날 함께 본 주문·클릭으로만 계산해요. 자동 수집한 값이 더 최신이면 그대로 둬요
+        # 전환율은 같은 날 함께 본 예약(취소 포함)·클릭으로만 계산해요. 자동 수집한 값이 더 최신이면 그대로 둬요
         if ses["clicks"] and s_["asOf"] >= (s_.get("conversion") or {}).get("asOf", ""):
-            s_["conversion"] = {"orders": ses["orders"], "clicks": ses["clicks"], "basis": SD.CONVERSION_BASIS["sesigan"],
+            s_["conversion"] = {"bookings": ses["all"], "clicks": ses["clicks"], "basis": SD.CONVERSION_BASIS["sesigan"],
                                 "asOf": s_["asOf"], "sourceUrl": (s_.get("conversion") or {}).get("sourceUrl")}
-        basis += f" / 세시간전: 정상 {ses['orders']}건 판매금액 합" + (f", 클릭 {ses['clicks']:,} → 전환율 {ses['rate']}%" if ses["rate"] is not None else "")
+        basis += f" / 세시간전: 정상 {ses['orders']}건 판매금액 합" + (f", 취소 포함 예약 {ses['all']}건 ÷ 클릭 {ses['clicks']:,}회 = 전환율 {ses['rate']}%" if ses["rate"] is not None else "")
     for p in plats.values():
         p.pop("clicks", None); p.pop("rate", None)
     SD.sync_sales_asof(sales)
