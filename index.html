@@ -10,6 +10,8 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="콘텐츠 포트폴리오">
+<link rel="alternate" hreflang="ko" href="https://leenk0310.github.io/portfolio/">
+<link rel="alternate" hreflang="ja" href="https://leenk0310.github.io/portfolio/ja/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://leenk0310.github.io/portfolio/">
 <meta property="og:title" content="판매로 이어지는 콘텐츠를 만듭니다">
@@ -109,7 +111,39 @@
     .topbar .jump a[aria-current="page"]{background:var(--blue); border-color:var(--blue); color:#fff}
     .topbar b{white-space:nowrap}
   }
-  @media (max-width:420px){ .topbar b{display:none} }
+  @media (max-width:560px){ .topbar b{display:none} }
+
+  /* ---------- 언어 전환 ---------- */
+  .lang{display:flex; gap:3px; padding:3px; border-radius:12px; background:var(--line-2)}
+  .lang a{flex:1; display:grid; place-items:center; min-height:32px; padding:0 6px; border-radius:9px; font-size:12.5px; font-weight:700; color:var(--ink-2); white-space:nowrap}
+  .lang a:hover{color:var(--blue)}
+  .lang a[aria-current]{background:#fff; color:var(--blue); box-shadow:0 1px 3px rgba(25,31,40,.1)}
+  /* PC: 본문 오른쪽 위 (좁은 화면은 위쪽 막대의 지구본 메뉴) */
+  .main{position:relative}
+  .lang-top{position:absolute; top:20px; right:34px; z-index:5; background:#fff; border:1px solid var(--line)}
+  .lang-top a{min-height:28px; padding:0 12px}
+  .lang-top a[aria-current]{background:var(--blue-soft); box-shadow:none}
+  @media (max-width:1080px){ .lang-top{display:none} }
+  .lang-menu{position:relative; flex:none}
+  .lang-menu summary{position:relative; display:grid; place-items:center; width:34px; height:34px; border:1px solid var(--line); border-radius:50%; background:#fff; color:var(--ink-2); cursor:pointer; list-style:none}
+  .lang-menu summary::-webkit-details-marker{display:none}
+  .lang-menu summary::after{content:""; position:absolute; inset:-6px -5px}
+  .lang-menu .lang{position:absolute; top:42px; right:0; flex-direction:column; min-width:132px; background:#fff; border:1px solid var(--line); box-shadow:var(--shadow-hover)}
+  .lang-menu .lang a{min-height:44px; font-size:14px}
+  .lang-menu .lang a[aria-current]{background:var(--blue-soft); box-shadow:none}
+  :is(.lang a, .lang-menu summary):focus-visible{outline:2px solid var(--blue); outline-offset:2px}
+  .kw-ko{margin-left:7px; font-size:11.5px; font-weight:600; color:var(--muted); letter-spacing:0}
+  /* 일본어: 한자 모양과 줄바꿈 규칙이 달라요 (한국어용 keep-all을 쓰면 줄이 안 바뀌어 넘쳐요) */
+  html:lang(ja) body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif; letter-spacing:0; line-break:strict; overflow-wrap:anywhere}
+  html:lang(ja) body *{word-break:normal !important}
+  @supports (word-break:auto-phrase){ html:lang(ja) body *{word-break:auto-phrase !important} }
+  html:lang(ja) :is(h1,h2,h3,.collab-output,.identity,.trend-top h3,.season-name){letter-spacing:0 !important}
+  html:lang(ja) .brand b{font-size:12px; white-space:nowrap}
+  html:lang(ja) .brand span:not(.brand-mark){font-size:10px; white-space:nowrap}
+  html:lang(ja) .tl time{font-size:11px; white-space:nowrap}
+  @media (max-width:480px){ html:lang(ja) .sales-stats b{font-size:14px; letter-spacing:-.03em} }
+  @media (max-width:359px){ html:lang(ja) .topbar .brand-mark{display:none} }
+  html:lang(ja) .collab-terms dl div{grid-template-columns:84px minmax(0,1fr)}
 
   /* ---------- head ---------- */
   .page-head{display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap; margin-bottom:22px}
@@ -363,7 +397,7 @@
   .tl li.peak span:last-child{font-weight:800; color:#b26b00}
   .tl li.hit .pt{background:#e0362a; border-color:#e0362a; box-shadow:0 0 0 4px #ffe3e0}
   .tl li.hit button{color:#e0362a; font-weight:800}
-  .tl li.hit button::after{content:" 캡처 보기 →"; font-size:11.5px; font-weight:750; opacity:.75}
+  .tl li.hit button::after{content:" " attr(data-more) " →"; font-size:11.5px; font-weight:750; opacity:.75}
 
   .term{background:var(--card); border:1px solid var(--line); border-radius:var(--r-md); box-shadow:var(--shadow); padding:18px}
   .term span{display:block; font-size:12.5px; font-weight:750; color:var(--muted)}
@@ -603,6 +637,7 @@
   </aside>
 
   <main class="main" id="top">
+    <nav class="lang lang-top" aria-label="언어 선택"><a href="./" lang="ko" hreflang="ko" aria-current="true">한국어</a><a href="ja/" lang="ja" hreflang="ja">日本語</a></nav>
     <div class="topbar">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 1024 1024"><rect x="232" y="176" width="560" height="672" rx="72" fill="#fff"/><rect x="312" y="266" width="290" height="44" rx="22" fill="#191f28"/><rect x="312" y="350" width="400" height="28" rx="14" fill="#d5dbe2"/><rect x="312" y="404" width="330" height="28" rx="14" fill="#d5dbe2"/><rect x="322" y="628" width="96" height="140" rx="22" fill="#b5c5dc"/><rect x="464" y="560" width="96" height="208" rx="22" fill="#6c8bb5"/><rect x="606" y="482" width="96" height="286" rx="22" fill="#d96c3f"/></svg></span>
       <b>콘텐츠 포트폴리오</b>
@@ -611,6 +646,10 @@
         <a href="#blog" data-nav="blog">블로그 성과</a>
         <a href="#contact" data-nav="contact">문의</a>
       </nav>
+      <details class="lang-menu">
+        <summary aria-label="언어 선택" title="언어 선택"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg></summary>
+        <nav class="lang" aria-label="언어 선택"><a href="./" lang="ko" hreflang="ko" aria-current="true">한국어</a><a href="ja/" lang="ja" hreflang="ja">日本語</a></nav>
+      </details>
     </div>
 
     <div class="load-error" id="load-error" hidden>
@@ -828,6 +867,15 @@
 /* 사이트의 숫자·목록은 모두 data/site.json 한 파일에서 읽어요 (형식: docs/data-spec.md).
    파일이 없거나 일부 값이 비어 있어도 화면이 깨지지 않게, 읽은 뒤 normalize()로 빈 값을 채워요. */
 const $ = id => document.getElementById(id);
+/* 언어: 이 파일(한국어)이 원본이에요. ja/index.html은 tools/build_lang.py가 이 파일과 i18n/ja.json으로 만들어요.
+   t('한국어')는 번역이 있으면 번역을, 없으면 한국어를 그대로 돌려줘요 */
+const DICT = window.I18N || {}, PAGE = window.PAGE || {}, ROOT = PAGE.root || '';
+const LANG = document.documentElement.lang;
+const t = (s, v) => { const x = Object.hasOwn(DICT, s) ? DICT[s] : s; return v ? x.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m) : x; };
+const quote = s => LANG === 'ja' ? `「${s}」` : `“${s}”`;
+const GAP = LANG === 'ja' ? '' : ' ';   // 숫자와 단위 사이
+document.querySelectorAll('.lang a').forEach(a => a.addEventListener('click', () => { a.href = a.getAttribute('href').split('#')[0] + location.hash; }));   // 보던 화면 그대로
+document.addEventListener('click', e => { const m = document.querySelector('.lang-menu[open]'); if(m && !m.contains(e.target)) m.open = false; });
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => (typeof n === 'number' && isFinite(n)) ? n.toLocaleString('ko-KR') : '—';
 const STALE_DAYS = 45;   // 마지막 갱신이 이보다 오래되면 '갱신 예정' 표시
@@ -898,6 +946,11 @@ function normalize(raw){
     ...c, title: str(c.title) || c.keyword, captured: str(c.captured), pages: pagesOf(c.pages),
     views: arr(c.views).filter(v => v && str(v.slug)).map(v => ({ ...v, label: str(v.label), pages: pagesOf(v.pages), captured: str(v.captured) })),
   })).map(c => c.views.length ? c : { ...c, views: undefined });
+  if(PAGE.skip){
+    const skip = new RegExp(PAGE.skip);
+    blogs.forEach(b => b.featured = b.featured.filter(f => !skip.test(f.title)));
+    captures.splice(0, captures.length, ...captures.filter(c => !skip.test(c.keyword + ' ' + c.title)));
+  }
   return {
     updatedAt: str(d.updatedAt), contactEmail: str(d.contactEmail),
     blogs, captures,
@@ -909,7 +962,7 @@ function normalize(raw){
 }
 async function loadSite(){
   try {
-    const r = await fetch('data/site.json', { cache: 'no-cache' });
+    const r = await fetch(ROOT + 'data/site.json', { cache: 'no-cache' });
     if(!r.ok) throw new Error(r.status);
     return normalize(await r.json());
   } catch(e) { return null; }
@@ -931,10 +984,10 @@ const MAIL_ROWS = [
   ['원하는 채널과 발행분량', '예) 블로그 / 인스타그램 / 스레드'],
   ['희망 일정', '예) 1월 둘째 주 제품 발송, 1월 말 발행'],
   ['제공 내용', '예) 원고료 ○○만 원 또는 제품, 식사권 제공'],
-];
-const MAIL_INTRO = ['안녕하세요. 협업을 제안드립니다.'];
-const MAIL_SUBJECT = '[협업 제안] ○○브랜드';
-const MAIL_BODY = [...MAIL_INTRO, '', ...MAIL_ROWS.map(([k, v], i) => `${i + 1}. ${k}: ${v}`), '', '감사합니다.'].join('\n');
+].map(row => row.map(x => x && t(x)));
+const MAIL_INTRO = [t('안녕하세요. 협업을 제안드립니다.')];
+const MAIL_SUBJECT = t('[협업 제안] ○○브랜드');
+const MAIL_BODY = [...MAIL_INTRO, '', ...MAIL_ROWS.map(([k, v], i) => `${i + 1}. ${k}: ${v}`), '', t('감사합니다.')].join('\n');
 const MAIL_TEMPLATE = `${MAIL_SUBJECT}\n\n${MAIL_BODY}`;
 function setContact(email){
   contactEmail = email;
@@ -942,16 +995,18 @@ function setContact(email){
   const q = body => `subject=${encodeURIComponent(MAIL_SUBJECT)}&body=${encodeURIComponent(body)}`;
   $('mail-send').href = `https://mail.naver.com/write/popup?to=${encodeURIComponent(email)}&${q(MAIL_BODY)}`;
   $('mail-text').href = `mailto:${email}?${q(MAIL_BODY.replace(/\n/g, '\r\n'))}`;   // 네이버 메일을 안 쓰는 분은 이 링크로
+  // 네이버 메일을 쓰지 않는 나라에서는 쓰던 메일 앱으로 열어요
+  if(PAGE.mail === 'mailto'){ $('mail-send').href = $('mail-text').href; $('mail-send').removeAttribute('target'); }
   $('mail-text').textContent = email;
   $('foot-mail').textContent = email;
 }
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800); }
 document.querySelectorAll('.js-copy').forEach(btn => btn.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(contactEmail); toast('메일 주소를 복사했습니다'); }
+  try { await navigator.clipboard.writeText(contactEmail); toast(t('메일 주소를 복사했습니다')); }
   catch { toast(contactEmail); }
 }));
 setContact(contactEmail);
-$('mail-fields').innerHTML = MAIL_ROWS.map(([k, v]) => `<div><dt>${k}</dt><dd>${v || '예) ○○브랜드'}</dd></div>`).join('');   // 메일에는 빈칸, 화면에만 예시
+$('mail-fields').innerHTML = MAIL_ROWS.map(([k, v]) => `<div><dt>${k}</dt><dd>${v || t('예) ○○브랜드')}</dd></div>`).join('');   // 메일에는 빈칸, 화면에만 예시
 // 새 탭이 열리면 이 화면이 초점을 잃으니, 그 전에 바로 끝나는 방식으로 먼저 복사해요
 function copyNow(text){
   const t = document.createElement('textarea');
@@ -963,17 +1018,17 @@ function copyNow(text){
   return ok;
 }
 $('mail-send').addEventListener('click', () => {
-  if(copyNow(MAIL_TEMPLATE)) return toast('양식을 복사했습니다');
-  if(navigator.clipboard) navigator.clipboard.writeText(MAIL_TEMPLATE).then(() => toast('양식을 복사했습니다'), () => {});
+  if(copyNow(MAIL_TEMPLATE)) return toast(t('양식을 복사했습니다'));
+  if(navigator.clipboard) navigator.clipboard.writeText(MAIL_TEMPLATE).then(() => toast(t('양식을 복사했습니다')), () => {});
 });
 
 /* ---------- 화면 전환 (해시) ---------- */
 /* 성과 채널 목록: 메뉴·제목·주소가 모두 이 목록을 따라요. 블로그는 늘 있고, 나머지는 데이터에 performance가 있을 때 더해져요 */
-const CHANNELS = [{ key: 'blog', label: '블로그' }];
-const SHORT_LABELS = new Map([['instagram', '인스타'], ['threads', '스레드']]);
+const CHANNELS = [{ key: 'blog', label: t('블로그') }];
+const SHORT_LABELS = new Map([['instagram', t('인스타')], ['threads', t('스레드')]]);
 const isChannel = key => CHANNELS.some(c => c.key === key);
 let loaded = false;   // 데이터를 읽기 전(성공·실패 모두 아님)
-const TITLES = { home: document.title, blog: '블로그 성과 | 콘텐츠 포트폴리오', contact: '협업 문의 | 콘텐츠 포트폴리오' };
+const TITLES = { home: document.title, blog: t('블로그 성과 | 콘텐츠 포트폴리오'), contact: t('협업 문의 | 콘텐츠 포트폴리오') };
 const hooks = { closeModal(){}, shown(){} };   // render()가 채워요
 const narrowMQ = matchMedia('(max-width:1080px)');   // 사이드바가 없는 폭
 let route = null;
@@ -1033,7 +1088,7 @@ loadSite().then(S => {
     // 데이터를 못 읽으면: 빈 칸 대신 안내만 보여요 (머리글·메뉴는 그대로)
     document.body.classList.add('no-data');
     $('load-error').hidden = false;
-    $('asof').textContent = '데이터 준비 중';
+    $('asof').textContent = t('데이터 준비 중');
     applyRoute(true);
     return;
   }
@@ -1042,26 +1097,27 @@ loadSite().then(S => {
 });
 
 function render(S){
+const asof = d => t('{d} 기준', { d });
 const BLOG = Object.fromEntries(S.blogs.map(b => [b.id, b]));
-const SAMPLE = '<span class="sample-chip">예시</span>';
+const SAMPLE = `<span class="sample-chip">${t('예시')}</span>`;
 function won(n, atLeast){
   // 보통은 반올림, '이상'·'+'가 붙는 최소값은 내림 (실제보다 크게 보이지 않게)
   const r = atLeast ? Math.floor : Math.round;
-  if(n >= 100000000) return { v: (n/100000000).toFixed(n % 100000000 ? 1 : 0), u: '억 원' };
-  if(n >= 10000) return { v: fmt(r(n/10000)), u: '만 원' };
-  return { v: fmt(n), u: '원' };
+  if(n >= 100000000) return { v: (n/100000000).toFixed(n % 100000000 ? 1 : 0), u: t('억 원') };
+  if(n >= 10000) return { v: fmt(r(n/10000)), u: t('만 원') };
+  return { v: fmt(n), u: t('원') };
 }
 
 /* ---------- head ---------- */
 const upd = ymd(S.updatedAt);
-$('asof').textContent = upd ? `마지막 갱신 ${upd}` : '갱신일 미정';
+$('asof').textContent = upd ? t('마지막 갱신 {d}', { d: upd }) : t('갱신일 미정');
 if(daysSince(S.updatedAt) > STALE_DAYS){
   $('asof').classList.add('stale');
-  $('asof').title = '최근 수치는 정리 중이에요';
+  $('asof').title = t('최근 수치는 정리 중이에요');
 }
 const nCh = S.blogs.length;
 document.querySelectorAll('[data-ch]').forEach(el => el.textContent = nCh);
-$('ch-sub').textContent = `주제에 맞게 ${nCh}개의 블로그를 나눠 키우고 있어요`;
+$('ch-sub').textContent = t('주제에 맞게 {n}개의 블로그를 나눠 키우고 있어요', { n: nCh });
 if(S.contactEmail) setContact(S.contactEmail);
 
 /* ---------- sales hero ---------- */
@@ -1073,33 +1129,33 @@ const atLeast = S.sales.platforms.some(p => p.sales === null);
 const plus = atLeast ? '+' : '';
 if(totalSales){
   const sw = won(totalSales, atLeast);
-  $('sales-total').innerHTML = `${sw.v}<small>${sw.u}${atLeast ? ' 이상' : ''}</small>`;
+  $('sales-total').innerHTML = `${sw.v}<small>${sw.u}${atLeast ? t(' 이상') : ''}</small>`;
 } else {
-  $('sales-total').innerHTML = `—<small>집계 준비 중</small>`;
+  $('sales-total').innerHTML = `—<small>${t('집계 준비 중')}</small>`;
 }
-$('sales-orders').textContent = orders ? `${fmt(orders)}건${plus}` : '—';
+$('sales-orders').textContent = orders ? `${t('{n}건', { n: fmt(orders) })}${plus}` : '—';
 const aov = orders && totalSales ? won(Math.round(totalSales / orders)) : null;
 $('sales-aov').textContent = aov ? `${aov.v}${aov.u}` : '—';
-$('sales-top').textContent = S.sales.topCategories.join('·') || '—';
+$('sales-top').textContent = S.sales.topCategories.map(x => t(x)).join('·') || '—';
 // 기준일은 각 플랫폼 줄에 있어요
-$('sales-note').textContent = atLeast ? '수치를 공개할 수 없는 플랫폼은 합계에서 뺐어요' : '';
+$('sales-note').textContent = atLeast ? t('수치를 공개할 수 없는 플랫폼은 합계에서 뺐어요') : '';
 $('sales-platforms').innerHTML = S.sales.platforms.map(p => {
   const w = p.sales !== null ? won(p.sales, p.salesAtLeast) : null;
-  const right = w ? `누적 ${w.v}${w.u}${p.salesAtLeast ? '+' : ''}` : (p.note || '규정상 수치 공개 불가');
+  const right = w ? `${t('누적 {n}', { n: w.v + w.u })}${p.salesAtLeast ? '+' : ''}` : t(p.note || '규정상 수치 공개 불가');
   const c = p.conversion;
   if(w){
-    const r = c ? `<i class="r">전환율 ${(c.bookings / c.clicks * 100).toFixed(1)}%</i>` : `<i class="r none">전환율 데이터 없음</i>`;
+    const r = c ? `<i class="r">${t('전환율 {n}%', { n: (c.bookings / c.clicks * 100).toFixed(1) })}</i>` : `<i class="r none">${t('전환율 데이터 없음')}</i>`;
     // 앞면: 판매금액의 기준일 / 뒷면: 전환율을 무엇으로 나눴는지
-    const s1 = `<i class="s">${[p.orders !== null ? `주문 ${fmt(p.orders)}건` : '', p.asOf ? p.asOf + ' 기준' : ''].filter(Boolean).join(' · ')}</i>`;
-    const s2 = c ? `<i class="r">예약 ${fmt(c.bookings)}건(취소 포함) ÷ 클릭 ${fmt(c.clicks)}회${c.asOf ? ' · ' + c.asOf + ' 기준' : ''}</i>` : s1.replace('class="s"', 'class="r"');
-    return `<li class="flip" tabindex="0" title="전환율 보기"><b>${esc(p.name)}<em>${s1}${s2}</em></b><span class="amt"><i class="s">${esc(right)}</i>${r}</span></li>`;
+    const s1 = `<i class="s">${[p.orders !== null ? t('주문 {n}건', { n: fmt(p.orders) }) : '', p.asOf ? asof(p.asOf) : ''].filter(Boolean).join(' · ')}</i>`;
+    const s2 = c ? `<i class="r">${t('예약 {b}건(취소 포함) ÷ 클릭 {c}회', { b: fmt(c.bookings), c: fmt(c.clicks) })}${c.asOf ? ' · ' + asof(c.asOf) : ''}</i>` : s1.replace('class="s"', 'class="r"');
+    return `<li class="flip" tabindex="0" title="${t('전환율 보기')}"><b>${esc(t(p.name))}<em>${s1}${s2}</em></b><span class="amt"><i class="s">${esc(right)}</i>${r}</span></li>`;
   }
-  return `<li><b>${esc(p.name)}</b><span>${esc(right)}</span></li>`;
-}).join('') || '<li><b>판매 성과</b><span>집계 준비 중</span></li>';
+  return `<li><b>${esc(t(p.name))}</b><span>${esc(right)}</span></li>`;
+}).join('') || `<li><b>${t('판매 성과')}</b><span>${t('집계 준비 중')}</span></li>`;
 document.querySelectorAll('.sales-platforms .flip').forEach(li => li.addEventListener('click', () => li.classList.toggle('on')));
 
 /* ---------- 채널 계정 줄 · 로고 ---------- */
-const accountRow = i => `<li><a href="${esc(i.url)}" target="_blank" rel="noopener"><span><b>@${esc(i.id)}</b><em>${esc(i.about)}</em></span><span${i.followers && i.asOf ? ` title="${i.asOf} 기준"` : ''}>${i.followers ? '팔로워 ' + fmt(i.followers) + '명' : '보러 가기 ↗'}</span></a></li>`;
+const accountRow = i => `<li><a href="${esc(i.url)}" target="_blank" rel="noopener"><span><b>@${esc(i.id)}</b><em>${esc(t(i.about))}</em></span><span${i.followers && i.asOf ? ` title="${asof(i.asOf)}"` : ''}>${i.followers ? t('팔로워 {n}명', { n: fmt(i.followers) }) : t('보러 가기 ↗')}</span></a></li>`;
 /* 채널 로고 (장식용: 바로 옆에 채널 이름이 있어 스크린리더에는 숨김) */
 const CH_LOGO = {
   blog: '<svg class="ch-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#03C75A"/><path transform="translate(6.6 6.6) scale(.45)" fill="#fff" d="M16.273 12.845 7.376 0H0v24h7.726V11.156L16.624 24H24V0h-7.727v12.845Z"/></svg>',
@@ -1118,83 +1174,88 @@ const COLLAB = [
 ];
 // 그라데이션 id는 숨은 홈 화면의 로고와 겹치지 않게 바꿔요
 $('collab-list').innerHTML = COLLAB.map(c => `<div class="panel">
-    <div class="collab-head">${CH_LOGO[c.key].replace(/ch-ig/g, 'ch-ig-contact')}<h3>${c.name}</h3></div>
-    <p class="collab-output">${c.output.map(t => `<span>${t}</span>`).join(' ')}</p>
-    <div class="collab-terms"><dl>${c.terms.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
+    <div class="collab-head">${CH_LOGO[c.key].replace(/ch-ig/g, 'ch-ig-contact')}<h3>${t(c.name)}</h3></div>
+    <p class="collab-output">${c.output.map(x => `<span>${t(x)}</span>`).join(GAP || '<wbr>')}</p>
+    <div class="collab-terms"><dl>${c.terms.map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${t(v)}</dd></div>`).join('')}</dl></div>
   </div>`).join('');
 
 /* ---------- home: 기획 영역 ---------- */
 // 블로그 칸의 결과는 이 글로 잡은 상위노출 캡처 수 (없으면 생략)
 function planResult(p){
-  if(p.key !== 'blog') return `<span class="plan-result">${esc(p.result)}</span>`;
+  if(p.key !== 'blog') return `<span class="plan-result">${esc(t(p.result))}</span>`;
   const day = c => (c.checkedAt || '') > c.captured ? c.checkedAt : c.captured;
   const hits = S.captures.filter(c => c.postUrl === p.url).sort((a, b) => day(b).localeCompare(day(a)));
-  return hits.length ? `<button class="plan-result" type="button" data-open="${esc(hits[0].slug)}">키워드 ${fmt(hits.length)}개 상위노출</button>` : '';
+  return hits.length ? `<button class="plan-result" type="button" data-open="${esc(hits[0].slug)}">${t('키워드 {n}개 상위노출', { n: fmt(hits.length) })}</button>` : '';
 }
 $('plan-grid').innerHTML = PLAN_CARDS.map(p => `<article class="plan">
-    <h4 class="plan-ch">${CH_LOGO[p.key] || ''}<span class="sr-only">${esc(p.name)}</span>${esc(p.role)}</h4>
-    <p class="plan-quote">“${esc(p.quote)}”</p>
-    <div class="plan-bottom">${planResult(p)}<a class="plan-link" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.link)} ↗</a></div>
+    <h4 class="plan-ch">${CH_LOGO[p.key] || ''}<span class="sr-only">${esc(t(p.name))}</span>${esc(t(p.role))}</h4>
+    <p class="plan-quote">${quote(esc(t(p.quote)))}</p>
+    <div class="plan-bottom">${planResult(p)}<a class="plan-link" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(t(p.link))} ↗</a></div>
   </article>`).join('');
-$('plan-grid').addEventListener('click', e => { const t = e.target.closest('[data-open]'); if(t) openModal(t.dataset.open); });
+$('plan-grid').addEventListener('click', e => { const hit = e.target.closest('[data-open]'); if(hit) openModal(hit.dataset.open); });
 
 /* ---------- 채널 성과: performance가 있는 채널만 화면·메뉴를 만들어요 ---------- */
 const perfChannels = S.social.filter(c => c.performance)
-  .map(c => ({ key: c.key, label: SHORT_LABELS.get(c.key) || c.name, data: c }));
+  .map(c => ({ key: c.key, label: SHORT_LABELS.get(c.key) || t(c.name), data: c }));
 CHANNELS.push(...perfChannels);
 const NAV_ICONS = new Map([
   ['instagram', '<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M16.5 7.5h.01"/>'],
   ['threads', '<path d="M4 5h16v11H10l-5 4v-4H4z"/>'],
 ]);
-const statValue = x => `${fmt(x.value)}${esc(x.unit)}`;
+const statValue = x => `${fmt(x.value)}${esc(t(x.unit))}`;
 function channelViewHTML({ data: c }){
   const p = c.performance;
   const stats = p.stats.length ? `<section class="section"><div class="terms">${p.stats.map(x =>
-    `<div class="term reveal"><span>${esc(x.label)}</span><b class="num">${statValue(x)}</b>${x.basis ? `<p class="sub">${esc(x.basis)}</p>` : ''}<p class="sub">${p.asOf} 기준</p></div>`).join('')}</div></section>` : '';
+    `<div class="term reveal"><span>${esc(t(x.label))}</span><b class="num">${statValue(x)}</b>${x.basis ? `<p class="sub">${esc(t(x.basis))}</p>` : ''}<p class="sub">${asof(p.asOf)}</p></div>`).join('')}</div></section>` : '';
   const posts = p.posts.length ? `<section class="section">
-      <div class="sec-head"><h2>반응이 좋았던 게시물</h2></div>
+      <div class="sec-head"><h2>${t('반응이 좋았던 게시물')}</h2></div>
       <div class="chan-card reveal" style="--c:var(--blue)"><div class="chan-body"><ul class="feat">${p.posts.map(x =>
-        `<li><a href="${esc(x.url)}" target="_blank" rel="noopener"><span class="ty">${x.date}</span><span class="tx"><span class="tt">${esc(x.title)}</span>${x.note ? `<span class="sub">${esc(x.note)}</span>` : ''}</span><span class="arrow" aria-hidden="true">↗</span></a></li>`).join('')}</ul></div></div>
+        `<li><a href="${esc(x.url)}" target="_blank" rel="noopener"><span class="ty">${x.date}</span><span class="tx"><span class="tt">${esc(t(x.title))}</span>${x.note ? `<span class="sub">${esc(t(x.note))}</span>` : ''}</span><span class="arrow" aria-hidden="true">↗</span></a></li>`).join('')}</ul></div></div>
     </section>` : '';
   const accounts = c.accounts.length ? `<section class="section">
-      <div class="sec-head"><h2>운영 계정</h2></div>
+      <div class="sec-head"><h2>${t('운영 계정')}</h2></div>
       <div class="reach one"><div class="panel reveal"><ul>${c.accounts.map(accountRow).join('')}</ul></div></div>
     </section>` : '';
   return `<div class="view" data-view-id="${c.key}" hidden>
-    <header class="page-head"><div><h1>${esc(c.name)} 성과</h1>${p.lead ? `<p class="lead">${esc(p.lead)}</p>` : ''}</div></header>
+    <header class="page-head"><div><h1>${t('{c} 성과', { c: esc(t(c.name)) })}</h1>${p.lead ? `<p class="lead">${esc(t(p.lead))}</p>` : ''}</div></header>
     ${stats}${posts}${accounts}
   </div>`;
 }
 const sideContact = document.querySelector('.side-nav [data-nav="contact"]');
 perfChannels.forEach(ch => {
-  TITLES[ch.key] = `${ch.label} 성과 | 콘텐츠 포트폴리오`;
+  TITLES[ch.key] = `${t('{c} 성과', { c: ch.label })} | ${t('콘텐츠 포트폴리오')}`;
   sideContact.insertAdjacentHTML('beforebegin',
-    `<a href="#${ch.key}" data-nav="${ch.key}"><svg viewBox="0 0 24 24">${NAV_ICONS.get(ch.key) || '<path d="M5 20V10M12 20V4M19 20v-7"/>'}</svg>${esc(ch.label)} 성과</a>`);
+    `<a href="#${ch.key}" data-nav="${ch.key}"><svg viewBox="0 0 24 24">${NAV_ICONS.get(ch.key) || '<path d="M5 20V10M12 20V4M19 20v-7"/>'}</svg>${t('{c} 성과', { c: esc(ch.label) })}</a>`);
   document.querySelector('.view[data-view-id="contact"]').insertAdjacentHTML('beforebegin', channelViewHTML(ch));
 });
 if(CHANNELS.length > 1){
   const tab = document.querySelector('.topbar .jump [data-nav="blog"]');
-  tab.textContent = '성과';
+  tab.textContent = t('성과');
   tab.setAttribute('href', '#perf');
   tab.dataset.nav = 'perf';
   const links = CHANNELS.map(ch => `<a class="tab" href="#${ch.key}" data-nav="${ch.key}">${esc(ch.label)}</a>`).join('');
   CHANNELS.forEach(ch => document.querySelector(`.view[data-view-id="${ch.key}"]`)
-    .insertAdjacentHTML('afterbegin', `<nav class="tabs switch" aria-label="성과 채널">${links}</nav>`));
+    .insertAdjacentHTML('afterbegin', `<nav class="tabs switch" aria-label="${t('성과 채널')}">${links}</nav>`));
 }
 /* 홈: 채널별 성과 요약 */
 $('plan').insertAdjacentHTML('beforebegin', perfChannels.map(({ key, label, data: c }) => `<section class="section">
     <div class="panel reveal">
-      <div class="panel-head"><h2>${esc(c.name)} 성과</h2><a class="sec-link" href="#${key}">${esc(label)} 성과 보기 →</a></div>
-      ${c.performance.stats.length ? `<div class="trend-stats">${c.performance.stats.slice(0, 3).map(x => `<div><span>${esc(x.label)}</span><b class="num">${statValue(x)}</b></div>`).join('')}</div>
-      <p class="stats-asof">${c.performance.asOf} 기준</p>` : ''}
+      <div class="panel-head"><h2>${t('{c} 성과', { c: esc(t(c.name)) })}</h2><a class="sec-link" href="#${key}">${t('{c} 성과 보기 →', { c: esc(label) })}</a></div>
+      ${c.performance.stats.length ? `<div class="trend-stats">${c.performance.stats.slice(0, 3).map(x => `<div><span>${esc(t(x.label))}</span><b class="num">${statValue(x)}</b></div>`).join('')}</div>
+      <p class="stats-asof">${asof(c.performance.asOf)}</p>` : ''}
     </div>
   </section>`).join(''));
 
 /* ---------- 캡처 공통 ---------- */
 // 다시 확인한(checkedAt) 기록도 최근 기록으로 올라와요
 const recentKey = c => (c.checkedAt || '') > c.captured ? c.checkedAt : c.captured;
-const latest = [...S.captures].sort((a, b) => recentKey(b).localeCompare(recentKey(a)));
-const captureDay = c => ymd(c.captured) ? ymd(c.captured) + (c.capturedApprox ? '경' : '') : '';
+// 다른 언어판은 그 나라와 가까운 키워드 → 여행 블로그 → 나머지 순서로 보여줘요
+const firstRe = PAGE.first ? new RegExp(PAGE.first) : null;
+const rank = c => !firstRe ? 0 : firstRe.test(c.keyword) ? 0 : c.blog === PAGE.firstBlog ? 1 : 2;
+const latest = [...S.captures].sort((a, b) => rank(a) - rank(b) || recentKey(b).localeCompare(recentKey(a)));
+// 번역한 키워드 옆에는 캡처 속 실제 검색어(한국어)를 같이 보여줘요
+const kwHTML = k => esc(t(k)) + (t(k) !== k ? `<span class="kw-ko" lang="ko">${esc(k)}</span>` : '');
+const captureDay = c => ymd(c.captured) ? ymd(c.captured) + (c.capturedApprox ? t('경') : '') : '';
 
 /* ---------- home: 운영 채널 ---------- */
 // 같은 키워드는 한 번만 (끝에 번호만 붙은 것도 같은 키워드로 봐요)
@@ -1212,12 +1273,13 @@ uniq.forEach(([k, c]) => {
 const wall = [];
 const queues = [...groups.values()];
 while(queues.some(q => q.length)) queues.forEach(q => { if(q.length) wall.push(q.shift()); });
+wall.sort((a, b) => rank(a) - rank(b));
 const PC_CHIPS = 16, M_CHIPS = 10;
 const rest = n => Math.max(0, wall.length - n);
 const chips = wall.slice(0, PC_CHIPS).map((c, i) =>
-  `<li${i >= M_CHIPS ? ' class="pc-only"' : ''}><button type="button" data-open="${esc(c.slug)}">${esc(c.keyword)}</button></li>`
-).join('') + (rest(M_CHIPS) ? `<li${rest(PC_CHIPS) ? '' : ' class="m-only"'}><a href="#captures">+<span class="pc-num">${rest(PC_CHIPS)}</span><span class="m-num">${rest(M_CHIPS)}</span>개 더 보기</a></li>` : '')
-  || '<li class="empty-row">아직 정리된 기록이 없어요</li>';
+  `<li${i >= M_CHIPS ? ' class="pc-only"' : ''}><button type="button" data-open="${esc(c.slug)}"${t(c.keyword) !== c.keyword ? ` title="${esc(c.keyword)}"` : ''}>${esc(t(c.keyword))}</button></li>`
+).join('') + (rest(M_CHIPS) ? `<li${rest(PC_CHIPS) ? '' : ' class="m-only"'}><a href="#captures">+<span class="pc-num">${rest(PC_CHIPS)}</span><span class="m-num">${rest(M_CHIPS)}</span>${t('개 더 보기')}</a></li>` : '')
+  || `<li class="empty-row">${t('아직 정리된 기록이 없어요')}</li>`;
 
 const sumOf = values => { const known = values.filter(v => v !== null); return known.length ? known.reduce((a, v) => a + v, 0) : null; };
 const extLink = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
@@ -1231,39 +1293,39 @@ function chBlock({ key, name, link, stats, proof, accounts }){
 }
 function blogBlock(){
   const oldest = S.blogs.flatMap(b => Object.values(b.asOf)).filter(Boolean).sort()[0];
-  const title = oldest ? `${oldest} 기준` : '';
+  const title = oldest ? asof(oldest) : '';
   return chBlock({
-    key: 'blog', name: '블로그', link: '<a href="#blog">블로그 성과 보기 →</a>',
+    key: 'blog', name: t('블로그'), link: `<a href="#blog">${t('블로그 성과 보기 →')}</a>`,
     stats: [['이웃', 'neighbors', '명'], ['누적 발행', 'posts', '편'], ['누적 방문', 'views', '명']]
-      .map(([label, k, unit]) => ({ label, unit, title, value: sumOf(S.blogs.map(b => b[k])) })),
+      .map(([label, k, unit]) => ({ label: t(label), unit: t(unit), title, value: sumOf(S.blogs.map(b => b[k])) })),
     proof: `<div class="ch-proof">
-      <div class="kw-title"><h3>상위노출 키워드</h3><b class="num" id="kw-count">${fmt(wall.length)}</b><small>개</small></div>
+      <div class="kw-title"><h3>${t('상위노출 키워드')}</h3><b class="num" id="kw-count">${fmt(wall.length)}</b><small>${t('개')}</small></div>
       <ul class="pick-list" id="pick-list">${chips}</ul>
     </div>`,
     accounts: S.blogs.map(b => ({ id: b.id, url: `https://blog.naver.com/${b.id}` })),
   });
 }
-const hitLink = h => `href="${esc(h.url)}" target="_blank" rel="noopener"${h.asOf ? ` title="${h.asOf} 기준"` : ''}`;
+const hitLink = h => `href="${esc(h.url)}" target="_blank" rel="noopener"${h.asOf ? ` title="${asof(h.asOf)}"` : ''}`;
 function reelHTML(h){
-  const count = h.viewsText ? esc(h.viewsText) + ' ' : fmt(h.views);
-  return `<a class="reel" ${hitLink(h)} aria-label="${esc(h.title)}, 조회 ${count}회${h.sponsored ? ', 협찬' : ''}"><span class="reel-thumb">${h.thumb ? `<img src="${esc(h.thumb)}" alt="${esc(h.title)}" width="300" height="480" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span><span class="reel-views"><b>${count}회</b></span>${h.topic ? `<span class="reel-topic">${esc(h.topic)}</span>` : ''}${h.sponsored ? '<span class="reel-tag">협찬 릴스</span>' : ''}</a>`;
+  const count = (h.viewsText ? esc(t(h.viewsText)) + GAP : fmt(h.views)) + t('회');
+  return `<a class="reel" ${hitLink(h)} aria-label="${esc(t(h.title))}, ${t('조회')} ${count}${h.sponsored ? `, ${t('협찬')}` : ''}"><span class="reel-thumb">${h.thumb ? `<img src="${ROOT}${esc(h.thumb)}" alt="${esc(t(h.title))}" width="300" height="480" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span><span class="reel-views"><b>${count}</b></span>${h.topic ? `<span class="reel-topic">${esc(t(h.topic))}</span>` : ''}${h.sponsored ? `<span class="reel-tag">${t('협찬 릴스')}</span>` : ''}</a>`;
 }
 function postHTML(h, i){
-  const views = `<span>조회 <b>${h.viewsText ? esc(h.viewsText) : fmt(h.views)}</b>${h.viewsText ? ' ' : ''}회</span>`;
-  const topic = h.topic ? (i ? ` · ${esc(h.topic)}` : `<span>${esc(h.topic)}</span>`) : '';
-  return `<a class="post" ${hitLink(h)}><span class="post-hook">“${esc(h.title)}”</span><span class="post-meta">${views}${topic}</span></a>`;
+  const views = `<span>${t('조회')} <b>${h.viewsText ? esc(t(h.viewsText)) : fmt(h.views)}</b>${h.viewsText ? GAP : ''}${t('회')}</span>`;
+  const topic = h.topic ? (i ? ` · ${esc(t(h.topic))}` : `<span>${esc(t(h.topic))}</span>`) : '';
+  return `<a class="post" ${hitLink(h)}><span class="post-hook">${quote(esc(t(h.title)))}</span><span class="post-meta">${views}${topic}</span></a>`;
 }
 function socialBlock(c){
   const owner = c.accounts.find(a => c.hits[0] && a.id === c.hits[0].account) || c.accounts[0];
-  const stats = [{ label: '팔로워', unit: '명', value: sumOf(c.accounts.map(a => a.followers)) }];
-  if(c.views) stats.push({ label: '누적 조회', unit: '회', value: c.views.value, plus: c.views.floor,
-    title: [c.views.basis, c.views.asOf ? c.views.asOf + ' 기준' : ''].filter(Boolean).join(' · ') });
+  const stats = [{ label: t('팔로워'), unit: t('명'), value: sumOf(c.accounts.map(a => a.followers)) }];
+  if(c.views) stats.push({ label: t('누적 조회'), unit: t('회'), value: c.views.value, plus: c.views.floor,
+    title: [t(c.views.basis), c.views.asOf ? asof(c.views.asOf) : ''].filter(Boolean).join(' · ') });
   return chBlock({
-    key: c.key, name: c.name,
-    link: owner ? extLink(owner.url, '계정 보기 ↗') : '',
+    key: c.key, name: t(c.name),
+    link: owner ? extLink(owner.url, t('계정 보기 ↗')) : '',
     stats,
     proof: c.hits.length ? `<div class="ch-proof">
-      <p class="ch-label">${c.key === 'threads' ? '많이 본 글' : '대표 릴스'}</p>
+      <p class="ch-label">${c.key === 'threads' ? t('많이 본 글') : t('대표 릴스')}</p>
       ${c.key === 'threads'
         ? `<div class="posts">${c.hits.map(postHTML).join('')}</div>`
         : `<div class="reels">${c.hits.map(reelHTML).join('')}</div>`}
@@ -1273,19 +1335,19 @@ function socialBlock(c){
 }
 $('reach').innerHTML = (S.blogs.length ? blogBlock() : '')
   + ['instagram', 'threads'].map(key => S.social.find(c => c.key === key)).filter(Boolean).map(socialBlock).join('');
-$('reach').addEventListener('click', e => { const t = e.target.closest('[data-open]'); if(t) openModal(t.dataset.open); });
+$('reach').addEventListener('click', e => { const hit = e.target.closest('[data-open]'); if(hit) openModal(hit.dataset.open); });
 
 /* ---------- home: 구매 전환율 · 시즌 선점 ---------- */
 const converted = S.sales.platforms.filter(p => p.conversion && !/쇼핑\s*커넥트|쿠팡/.test(p.name));
 $('cv').hidden = !converted.length;
 $('cv-list').innerHTML = converted.map(p =>
-  `<div><span>${esc(p.name)}</span><b class="num">${(p.conversion.bookings / p.conversion.clicks * 100).toFixed(1)}%</b></div>`).join('');
-const season = S.trends.find(t => t.name === '여름 물놀이') || S.trends[0];
+  `<div><span>${esc(t(p.name))}</span><b class="num">${(p.conversion.bookings / p.conversion.clicks * 100).toFixed(1)}%</b></div>`).join('');
+const season = S.trends.find(x => x.name === (PAGE.season || '여름 물놀이')) || S.trends[0];
 $('season').hidden = !season;
 if(season){
-  $('season-name').textContent = season.name;
-  $('season-sum').textContent = str(season.summary);
-  $('season-stats').innerHTML = season.stats.slice(0, 3).map(x => `<div><span>${esc(x.k)}</span><b>${esc(x.v)}</b></div>`).join('');
+  $('season-name').textContent = t(season.name);
+  $('season-sum').textContent = t(str(season.summary));
+  $('season-stats').innerHTML = season.stats.slice(0, 3).map(x => `<div><span>${esc(t(x.k))}</span><b>${esc(t(x.v))}</b></div>`).join('');
 }
 
 /* ---------- stacked bars ---------- */
@@ -1293,14 +1355,14 @@ function stackHTML(label, key, unit, sample){
   const known = S.blogs.filter(b => b[key] !== null);
   const sum = known.reduce((a,b) => a + b[key], 0);
   const total = sum || 1;
-  const segs = known.map(b => `<span style="width:0;background:${b.color}" data-w="${(b[key]/total*100).toFixed(2)}" title="${b.id} ${fmt(b[key])}${unit}"></span>`).join('');
+  const segs = known.map(b => `<span style="width:0;background:${b.color}" data-w="${(b[key]/total*100).toFixed(2)}" title="${b.id} ${fmt(b[key])}${t(unit)}"></span>`).join('');
   const legend = S.blogs.map(b => `
-    <div><i style="background:${b.color}"></i><span class="nm">${b.id}<em>${esc(b.name)}</em></span><b>${b[key] !== null ? fmt(b[key]) + unit : '—'}</b><span class="pct">${b[key] !== null && sum ? Math.round(b[key]/total*100) + '%' : ''}</span></div>`).join('');
+    <div><i style="background:${b.color}"></i><span class="nm">${b.id}<em>${esc(t(b.name))}</em></span><b>${b[key] !== null ? fmt(b[key]) + t(unit) : '—'}</b><span class="pct">${b[key] !== null && sum ? Math.round(b[key]/total*100) + '%' : ''}</span></div>`).join('');
   const ds = known.map(b => b.asOf[key]).filter(Boolean).sort();
-  const when = !ds.length ? '' : ds[0] === ds[ds.length - 1] ? ds[0] + ' 기준' : `${ds[0]}~${ds[ds.length - 1].slice(5)} 기준`;
+  const when = !ds.length ? '' : ds[0] === ds[ds.length - 1] ? asof(ds[0]) : asof(`${ds[0]}~${ds[ds.length - 1].slice(5)}`);
   return `<div class="stack-block">
-    <div class="stack-top"><span class="lbl">${label}${when ? ` <em>${when}</em>` : ''} ${sample ? SAMPLE : ''}</span><span class="total num ${sample ? 'is-sample' : ''}">${sum ? fmt(sum) : '—'}<small>${sum ? unit : ''}</small></span></div>
-    <div class="stack ${sample ? 'is-sample' : ''}" role="img" aria-label="${label} 채널별 비중">${segs}</div>
+    <div class="stack-top"><span class="lbl">${t(label)}${when ? ` <em>${when}</em>` : ''} ${sample ? SAMPLE : ''}</span><span class="total num ${sample ? 'is-sample' : ''}">${sum ? fmt(sum) : '—'}<small>${sum ? t(unit) : ''}</small></span></div>
+    <div class="stack ${sample ? 'is-sample' : ''}" role="img" aria-label="${t('{x} 채널별 비중', { x: t(label) })}">${segs}</div>
     <div class="legend">${legend}</div>
   </div>`;
 }
@@ -1313,39 +1375,39 @@ $('stacks').innerHTML = stackHTML('누적 방문자', 'views', '명', false) + s
 /* ---------- channel cards ---------- */
 function featItem(f, b){
   const badges = [];
-  if(f.badge) badges.push(`<span class="mini hot">${esc(f.badge)}</span>`);
-  if(!f.url) badges.push(`<span class="mini pending">링크 준비 중</span>`);
+  if(f.badge) badges.push(`<span class="mini hot">${esc(t(f.badge))}</span>`);
+  if(!f.url) badges.push(`<span class="mini pending">${t('링크 준비 중')}</span>`);
   const meta = badges.length ? `<span class="meta">${badges.join('')}</span>` : '';
-  const inner = `<span class="ty">${esc(f.type)}</span><span class="tx"><span class="tt">${esc(f.title)}</span>${meta}</span>`;
+  const inner = `<span class="ty">${esc(t(f.type))}</span><span class="tx"><span class="tt">${esc(t(f.title))}</span>${meta}</span>`;
   return f.url
     ? `<li><a href="${f.url}" target="_blank" rel="noopener">${inner}<span class="arrow" aria-hidden="true">↗</span></a></li>`
     : `<li><div class="row">${inner}</div></li>`;
 }
 /* 세 숫자의 기준일이 같으면 한 번만, 다르면 항목별로 적어요 */
 function asofLine(b){
-  const it = [[postLabel.slice(3), b.posts, b.asOf.posts], ['방문자', b.views, b.asOf.views], ['이웃', b.neighbors, b.asOf.neighbors]].filter(x => x[1] !== null && x[2]);
+  const it = [[t(postLabel.slice(3)), b.posts, b.asOf.posts], [t('방문자'), b.views, b.asOf.views], [t('이웃'), b.neighbors, b.asOf.neighbors]].filter(x => x[1] !== null && x[2]);
   if(!it.length) return '';
   const same = it.every(x => x[2] === it[0][2]);
-  return `<p class="stats-asof">${same ? it[0][2] + ' 기준' : it.map(x => `${x[0]} ${x[2].slice(5)}`).join(' · ') + ' 기준'}</p>`;
+  return `<p class="stats-asof">${asof(same ? it[0][2] : it.map(x => `${x[0]} ${x[2].slice(5)}`).join(' · '))}</p>`;
 }
 $('chan-grid').innerHTML = S.blogs.map(b => `
   <article class="chan-card reveal" style="--c:${b.color};--ci:${b.ink || b.color};--cs:${b.soft || '#f2f4f6'}">
     <div class="bar"></div>
     <div class="chan-body">
       <div class="chan-id">
-        <span class="dot"></span><b>${b.id}</b><span class="bn">${esc(b.name)}</span>
-        <a class="go" href="https://blog.naver.com/${b.id}" target="_blank" rel="noopener">블로그 ↗</a>
+        <span class="dot"></span><b>${b.id}</b><span class="bn">${esc(t(b.name))}</span>
+        <a class="go" href="https://blog.naver.com/${b.id}" target="_blank" rel="noopener">${t('블로그 ↗')}</a>
       </div>
-      <p class="identity">${esc(b.identity)}</p>
-      <div class="tags">${b.tags.map(t => `<span>#${esc(t)}</span>`).join('')}</div>
+      <p class="identity">${esc(t(b.identity))}</p>
+      <div class="tags">${b.tags.map(x => `<span>#${esc(t(x))}</span>`).join('')}</div>
       <div class="chan-stats">
-        <div><span>${postLabel}</span><b>${fmt(b.posts)}${b.posts !== null ? '<small>편</small>' : ''}</b></div>
-        <div><span>누적 방문자</span><b>${fmt(b.views)}${b.views !== null ? '<small>명</small>' : ''}</b></div>
-        <div><span>이웃</span><b>${fmt(b.neighbors)}${b.neighbors !== null ? '<small>명</small>' : ''}</b></div>
+        <div><span>${t(postLabel)}</span><b>${fmt(b.posts)}${b.posts !== null ? `<small>${t('편')}</small>` : ''}</b></div>
+        <div><span>${t('누적 방문자')}</span><b>${fmt(b.views)}${b.views !== null ? `<small>${t('명')}</small>` : ''}</b></div>
+        <div><span>${t('이웃')}</span><b>${fmt(b.neighbors)}${b.neighbors !== null ? `<small>${t('명')}</small>` : ''}</b></div>
       </div>
       ${asofLine(b)}
-      <p class="feat-title">분야별 대표 글</p>
-      ${b.featured.length ? `<ul class="feat">${b.featured.map(f => featItem(f, b)).join('')}</ul>` : '<p class="empty-row">대표 글을 준비하고 있어요</p>'}
+      <p class="feat-title">${t('분야별 대표 글')}</p>
+      ${b.featured.length ? `<ul class="feat">${b.featured.map(f => featItem(f, b)).join('')}</ul>` : `<p class="empty-row">${t('대표 글을 준비하고 있어요')}</p>`}
     </div>
   </article>`).join('');
 /* 대표 글 제목: 한 줄에 다 안 들어갈 때만 끝을 흐리게 */
@@ -1357,28 +1419,28 @@ window.addEventListener('resize', fadeTitles, { passive: true });
 if(document.fonts) document.fonts.ready.then(fadeTitles);
 
 /* ---------- trends ---------- */
-$('trend-grid').innerHTML = [...S.trends].sort((a, b) => (b.name === '여름 물놀이') - (a.name === '여름 물놀이')).map(t => {
-  const b = BLOG[t.blog] || {};
-  const steps = t.steps.map(s => {
+$('trend-grid').innerHTML = [...S.trends].sort((a, b) => (b.name === season.name) - (a.name === season.name)).map(tr => {
+  const b = BLOG[tr.blog] || {};
+  const steps = tr.steps.map(s => {
     const body = s.capture
-      ? `<button type="button" data-open="${s.capture}">${esc(s.text)}</button>`
-      : s.url ? `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.text)}</a>` : `<span>${esc(s.text)}</span>`;
-    return `<li class="${s.hit ? 'hit' : s.peak ? 'peak' : ''}"><time>${esc(s.date || '')}</time><span class="pt"></span>${body}</li>`;
+      ? `<button type="button" data-open="${s.capture}" data-more="${t('캡처 보기')}">${esc(t(s.text))}</button>`
+      : s.url ? `<a href="${s.url}" target="_blank" rel="noopener">${esc(t(s.text))}</a>` : `<span>${esc(t(s.text))}</span>`;
+    return `<li class="${s.hit ? 'hit' : s.peak ? 'peak' : ''}"><time>${esc(t(s.date || ''))}</time><span class="pt"></span>${body}</li>`;
   }).join('');
   return `<article class="trend reveal" style="--c:${b.color || '#8b95a1'};--ci:${b.ink || b.color || '#4e5968'};--cs:${b.soft || '#f2f4f6'}">
-    <div class="trend-top"><h3>${esc(t.name)}</h3><span class="who">${t.blog}</span><span class="kind">${esc(t.kind || '트렌드')}</span></div>
-    <p class="trend-sum">${esc(t.summary)}</p>
-    <div class="trend-stats">${t.stats.map(x => `<div><span>${esc(x.k)}</span><b>${esc(x.v)}</b></div>`).join('')}</div>
+    <div class="trend-top"><h3>${esc(t(tr.name))}</h3><span class="who">${tr.blog}</span><span class="kind">${esc(t(tr.kind || '트렌드'))}</span></div>
+    <p class="trend-sum">${esc(t(tr.summary))}</p>
+    <div class="trend-stats">${tr.stats.map(x => `<div><span>${esc(t(x.k))}</span><b>${esc(t(x.v))}</b></div>`).join('')}</div>
     <ol class="tl">${steps}</ol>
   </article>`;
 }).join('');
 $('trends').hidden = !S.trends.length;
-$('trend-grid').addEventListener('click', e => { const t = e.target.closest('[data-open]'); if(t) openModal(t.dataset.open); });
+$('trend-grid').addEventListener('click', e => { const hit = e.target.closest('[data-open]'); if(hit) openModal(hit.dataset.open); });
 
 /* side blog links */
 $('side-blogs').insertAdjacentHTML('beforeend', S.blogs.map(b =>
   `<a href="https://blog.naver.com/${b.id}" target="_blank" rel="noopener"><span class="dot" style="background:${b.color}"></span>${b.id}<span class="ext">↗</span></a>`).join('')
-  + S.social.flatMap(c => c.accounts.map(i => `<a href="${esc(i.url)}" target="_blank" rel="noopener"><span class="dot" style="background:#aab3bf"></span>${esc(c.name)} ${esc(i.id)}<span class="ext">↗</span></a>`)).join(''));
+  + S.social.flatMap(c => c.accounts.map(i => `<a href="${esc(i.url)}" target="_blank" rel="noopener"><span class="dot" style="background:#aab3bf"></span>${esc(t(c.name))} ${esc(i.id)}<span class="ext">↗</span></a>`)).join(''));
 
 /* ---------- captures: 목록 + 미리보기 ---------- */
 const listEl = $('cap-list');
@@ -1387,14 +1449,14 @@ const FIRST = 6, STEP = 12; let shown = FIRST;   // 좁은 화면에서만 나�
 const viewsOf = it => it.views && it.views.length ? it.views : [{ label: '', slug: it.slug, pages: it.pages, captured: it.captured }];
 const capBlogs = ['all', ...S.blogs.map(b => b.id).filter(id => S.captures.some(c => c.blog === id))];
 $('cap-tabs').innerHTML = capBlogs.map(id =>
-  `<button class="tab" type="button" role="tab" data-filter="${esc(id)}" aria-selected="${id === 'all'}">${id === 'all' ? '전체' : esc(BLOG_TOPIC[id] || BLOG[id].name)}</button>`).join('');
+  `<button class="tab" type="button" role="tab" data-filter="${esc(id)}" aria-selected="${id === 'all'}">${id === 'all' ? t('전체') : esc(t(BLOG_TOPIC[id] || BLOG[id].name))}</button>`).join('');
 
 function rowHTML(it){
-  const thumb = it.thumb || `assets/captures/${it.slug}-p${it.pages[0]}.jpg`;
-  const live = it.checkedAt ? `<span class="mini live">${ymd(it.checkedAt).slice(5)} 확인 · 노출 중</span>` : '';
+  const thumb = ROOT + (it.thumb || `assets/captures/${it.slug}-p${it.pages[0]}.jpg`);
+  const live = it.checkedAt ? `<span class="mini live">${t('{d} 확인 · 노출 중', { d: ymd(it.checkedAt).slice(5) })}</span>` : '';
   return `<li><button type="button" class="cap-row" data-slug="${esc(it.slug)}">
     <span class="cap-thumb"><img src="${esc(thumb)}" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>
-    <span class="tx"><span class="kw">${esc(it.keyword)}</span><span class="tt">${esc(it.title)}</span>
+    <span class="tx"><span class="kw">${kwHTML(it.keyword)}</span><span class="tt">${esc(t(it.title))}</span>
       <span class="mt"><span>${esc(it.blog)}</span><span>${captureDay(it)}</span>${live}</span></span>
   </button></li>`;
 }
@@ -1409,21 +1471,21 @@ function select(slug){
   if(!it){ $('pv-scroll').innerHTML = ''; return; }
   if(narrow) return;
   const v = viewsOf(it)[0];
-  $('pv-kw').textContent = it.keyword;
-  $('pv-title').textContent = it.title;
-  $('pv-dates').textContent = captureDay(it) ? `캡처 ${captureDay(it)}` : '';
+  $('pv-kw').innerHTML = kwHTML(it.keyword);
+  $('pv-title').textContent = t(it.title);
+  $('pv-dates').textContent = captureDay(it) ? t('캡처 {d}', { d: captureDay(it) }) : '';
   $('pv-scroll').innerHTML = v.pages.map((n, i) =>
-    `<img src="assets/captures/${esc(v.slug)}-p${n}.jpg" alt="${esc(`${it.keyword} 네이버 검색 캡처 ${i + 1}쪽`)}" decoding="async"${i ? ' loading="lazy"' : ''} onerror="this.remove()">`).join('');
+    `<img src="${ROOT}assets/captures/${esc(v.slug)}-p${n}.jpg" alt="${esc(t('{k} 네이버 검색 캡처 {n}쪽', { k: t(it.keyword), n: i + 1 }))}" decoding="async"${i ? ' loading="lazy"' : ''} onerror="this.remove()">`).join('');
   $('pv-scroll').scrollTop = 0;
   const post = $('pv-post');
-  if(it.postUrl){ post.href = it.postUrl; post.textContent = '글 보기'; post.removeAttribute('aria-disabled'); post.removeAttribute('title'); }
-  else { post.removeAttribute('href'); post.textContent = '글 비공개'; post.setAttribute('aria-disabled', 'true'); post.title = str(it.note) || '글 링크 없음'; }
+  if(it.postUrl){ post.href = it.postUrl; post.textContent = t('글 보기'); post.removeAttribute('aria-disabled'); post.removeAttribute('title'); }
+  else { post.removeAttribute('href'); post.textContent = t('글 비공개'); post.setAttribute('aria-disabled', 'true'); post.title = t(str(it.note) || '글 링크 없음'); }
 }
 function renderList(keep){
   const q = query.trim().toLowerCase(), narrow = narrowMQ.matches;
   const list = latest.filter(it =>
     (filter === 'all' || it.blog === filter) &&
-    (!q || (it.keyword + ' ' + it.title).toLowerCase().includes(q)));
+    (!q || [it.keyword, it.title, t(it.keyword), t(it.title)].join(' ').toLowerCase().includes(q)));
   listEl.innerHTML = (narrow ? list.slice(0, shown) : list).map(rowHTML).join('');
   listEl.hidden = !list.length;
   listEl.scrollTop = 0;
@@ -1433,8 +1495,8 @@ function renderList(keep){
 }
 $('cap-more').addEventListener('click', () => { shown += STEP; renderList(true); });
 listEl.addEventListener('click', e => {
-  const t = e.target.closest('[data-slug]'); if(!t) return;
-  if(narrowMQ.matches) openModal(t.dataset.slug); else select(t.dataset.slug);
+  const hit = e.target.closest('[data-slug]'); if(!hit) return;
+  if(narrowMQ.matches) openModal(hit.dataset.slug); else select(hit.dataset.slug);
 });
 $('pv-open').addEventListener('click', () => { if(selected) openModal(selected); });
 $('cap-tabs').addEventListener('click', e => {
@@ -1452,18 +1514,18 @@ let current = null, view = null, pageIdx = 0;
 function setView(i){
   view = viewsOf(current)[i]; pageIdx = 0;
   $('m-views').querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-selected', String(+b.dataset.view === i)));
-  const when = view.captured ? view.captured.replace(/^(\d{4})-(\d\d)-(\d\d)/, '$1.$2.$3') + (current.capturedApprox ? '경' : '') + ' 캡처' : '검색 캡처';
-  $('m-sub').textContent = `${when} · 원본 ${view.pages.length}쪽`;
-  $('m-pdf').href = `assets/pdfs/${view.slug}.pdf`;
+  const when = view.captured ? view.captured.replace(/^(\d{4})-(\d\d)-(\d\d)/, '$1.$2.$3') + (current.capturedApprox ? t('경') : '') + t(' 캡처') : t('검색 캡처');
+  $('m-sub').textContent = `${when} · ${t('원본 {n}쪽', { n: view.pages.length })}`;
+  $('m-pdf').href = `${ROOT}assets/pdfs/${view.slug}.pdf`;
   $('m-pdf').hidden = !!(view.noPdf || (!current.views && current.noPdf));   // 이미지로 받은 캡처는 원본 PDF가 없어요
   modalShow();
 }
 function modalShow(){
   const pages = view.pages;
   mImg.onload = () => mImg.closest('.stage').classList.toggle('tall', mImg.naturalHeight > mImg.naturalWidth * 1.8);
-  mImg.src = `assets/captures/${view.slug}-p${pages[pageIdx]}.jpg`;
+  mImg.src = `${ROOT}assets/captures/${view.slug}-p${pages[pageIdx]}.jpg`;
   $('m-scroll').scrollTop = 0;
-  mImg.alt = `${current.keyword} 네이버 검색 캡처 ${pageIdx + 1}`;
+  mImg.alt = t('{k} 네이버 검색 캡처 {n}쪽', { k: t(current.keyword), n: pageIdx + 1 });
   $('m-counter').textContent = `${pageIdx + 1} / ${pages.length}`;
   mPrev.setAttribute('aria-disabled', String(pageIdx === 0));
   mNext.setAttribute('aria-disabled', String(pageIdx === pages.length - 1));
@@ -1474,14 +1536,14 @@ function openModal(slug){
   if(!current) return;
   pageIdx = 0;
   const blog = $('m-blog'); blog.textContent = current.blog; blog.dataset.blog = current.blog;
-  $('m-kw').textContent = current.keyword;
-  $('m-title').textContent = current.title;
+  $('m-kw').innerHTML = kwHTML(current.keyword);
+  $('m-title').textContent = t(current.title);
   const vs = viewsOf(current), tabs = $('m-views');
   tabs.hidden = vs.length < 2;
-  tabs.innerHTML = vs.length < 2 ? '' : vs.map((v, i) => `<button class="tab" role="tab" type="button" data-view="${i}">${esc(v.label)}</button>`).join('');
+  tabs.innerHTML = vs.length < 2 ? '' : vs.map((v, i) => `<button class="tab" role="tab" type="button" data-view="${i}">${esc(t(v.label))}</button>`).join('');
   const post = $('m-post');
-  if(current.postUrl){ post.href = current.postUrl; post.textContent = '블로그 글 보기'; }
-  else { post.href = `https://blog.naver.com/${current.blog}`; post.textContent = '블로그 바로가기'; }
+  if(current.postUrl){ post.href = current.postUrl; post.textContent = t('블로그 글 보기'); }
+  else { post.href = `https://blog.naver.com/${current.blog}`; post.textContent = t('블로그 바로가기'); }
   modal.hidden = false; document.body.style.overflow = 'hidden';
   setView(0);
   $('m-close').focus();
