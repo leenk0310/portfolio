@@ -120,10 +120,6 @@
   .lang a[aria-current]{background:#fff; color:var(--blue); box-shadow:0 1px 3px rgba(25,31,40,.1)}
   /* PC: 본문 오른쪽 위 (좁은 화면은 위쪽 막대의 지구본 메뉴) */
   .main{position:relative}
-  .lang-top{position:absolute; top:20px; right:34px; z-index:5; background:#fff; border:1px solid var(--line)}
-  .lang-top a{min-height:28px; padding:0 12px}
-  .lang-top a[aria-current]{background:var(--blue-soft); box-shadow:none}
-  @media (max-width:1080px){ .lang-top{display:none} }
   .lang-menu{position:relative; flex:none}
   .lang-menu summary{position:relative; display:grid; place-items:center; width:34px; height:34px; border:1px solid var(--line); border-radius:50%; background:#fff; color:var(--ink-2); cursor:pointer; list-style:none}
   .lang-menu summary::-webkit-details-marker{display:none}
@@ -131,6 +127,16 @@
   .lang-menu .lang{position:absolute; top:42px; right:0; flex-direction:column; min-width:132px; background:#fff; border:1px solid var(--line); box-shadow:var(--shadow-hover)}
   .lang-menu .lang a{min-height:44px; font-size:14px}
   .lang-menu .lang a[aria-current]{background:var(--blue-soft); box-shadow:none}
+  .lang-menu.lang-top{position:absolute; top:18px; right:34px; z-index:5}
+  .lang-top summary{display:flex; align-items:center; gap:6px; width:auto; height:36px; padding:0 12px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap}
+  .lang-top summary::after{inset:-4px 0}
+  .lang-top summary:hover, .lang-top[open] summary{color:var(--blue); border-color:#b5c5dc}
+  .lang-top .chev{transition:transform .15s}
+  .lang-top[open] .chev{transform:rotate(180deg)}
+  .lang-top .lang a{min-height:40px}
+  .lang-menu .lang a:hover{background:var(--line-2)}
+  .lang-menu .lang a[aria-current]:hover{background:var(--blue-soft)}
+  @media (max-width:1080px){ .lang-menu.lang-top{display:none} }
   :is(.lang a, .lang-menu summary):focus-visible{outline:2px solid var(--blue); outline-offset:2px}
   .kw-ko{margin-left:7px; font-size:11.5px; font-weight:600; color:var(--muted); letter-spacing:0}
   /* 일본어: 한자 모양과 줄바꿈 규칙이 달라요 (한국어용 keep-all을 쓰면 줄이 안 바뀌어 넘쳐요) */
@@ -143,7 +149,6 @@
   html:lang(ja) .tl time{font-size:11px; white-space:nowrap}
   @media (max-width:480px){ html:lang(ja) .sales-stats b{font-size:14px; letter-spacing:-.03em} }
   @media (max-width:359px){ html:lang(ja) .topbar .brand-mark{display:none} }
-  html:lang(ja) .collab-terms dl div{grid-template-columns:84px minmax(0,1fr)}
 
   /* ---------- head ---------- */
   .page-head{display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap; margin-bottom:22px}
@@ -509,7 +514,8 @@
   .mail-fields dt{word-break:keep-all; font-size:14px; font-weight:700; color:var(--ink)}
   .mail-fields dd{margin:0; font-size:14px; font-weight:400; color:var(--ink-2); word-break:keep-all; overflow-wrap:anywhere}
   .mail-acts{display:flex; flex-direction:column; justify-content:space-between; gap:14px; min-width:0; padding:24px; border-left:1px solid var(--line); background:var(--blue-soft)}
-  .mail-acts .btn{width:100%; min-height:50px; font-size:15px}
+  .mail-btns{display:flex; flex-wrap:wrap; gap:8px}
+  .mail-btns .btn{flex:1 1 138px; min-height:50px; padding:8px; font-size:14px; white-space:nowrap}
   .mail-addr{display:flex; align-items:center; margin:0 0 4px; font-size:16px; font-weight:750}
   .mail-text{overflow-wrap:anywhere; min-width:0; color:var(--blue); text-decoration:underline; text-underline-offset:3px}
   .mail-addr button{position:relative; display:grid; place-items:center; flex:none; width:33px; height:44px; border:0; border-radius:10px; background:none; color:var(--ink-2); cursor:pointer}
@@ -519,7 +525,7 @@
   .mail-hint{margin:8px 0 0; font-size:12.5px; line-height:22.4px; color:var(--ink-2); text-align:center; word-break:keep-all}
   .mail-panel :is(a,button):focus-visible{outline:2px solid var(--blue); outline-offset:2px}
   .collab-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
-  .collab-grid .panel{padding:24px; display:grid; grid-row:span 3; grid-template-rows:subgrid; row-gap:10px; align-content:start}
+  .collab-grid .panel{padding:24px; display:grid; grid-row:span 2; grid-template-rows:subgrid; row-gap:10px; align-content:start}
   #collab-title{line-height:1.4}
   .sec-head .collab-rule{margin-top:14px; font-size:14px; line-height:1.6; word-break:keep-all}
   .collab-rule strong{font-weight:700; color:var(--ink)}
@@ -527,11 +533,6 @@
   .collab-head h3{margin:0; font-size:14px; font-weight:700; color:var(--ink-2)}
   .collab-output{margin:0; font-size:18px; font-weight:800; line-height:1.4; letter-spacing:-.025em; color:var(--ink); word-break:keep-all; text-wrap:balance}
   .collab-output span{white-space:nowrap}
-  .collab-terms{margin-top:6px; border-top:1px solid var(--line); padding-top:14px}
-  .collab-terms dl{display:flex; flex-direction:column; gap:8px; margin:0}
-  .collab-terms dl div{display:grid; grid-template-columns:56px minmax(0,1fr); gap:8px; align-items:baseline}
-  .collab-terms dt{font-size:13px; font-weight:400; color:var(--ink-2)}
-  .collab-terms dd{margin:0; font-size:14px; font-weight:500; text-wrap:balance; color:var(--ink); word-break:keep-all; overflow-wrap:anywhere}
   @media (max-width:900px){
     .mail-panel{grid-template-columns:minmax(0,1fr)}
     .mail-form{grid-column:auto; padding:20px}
@@ -630,14 +631,17 @@
         <p>리뷰·체험단·제휴 제안은 메일로 보내 주세요.</p>
         <div class="side-acts">
           <button type="button" class="js-copy">주소 복사</button>
-          <a class="mailto primary" href="mailto:leenk0310@naver.com">메일 보내기 →</a>
+          <a class="mailto primary" href="mailto:gamjatrip24@gmail.com">메일 보내기 →</a>
         </div>
       </div>
     </div>
   </aside>
 
   <main class="main" id="top">
-    <nav class="lang lang-top" aria-label="언어 선택"><a href="./" lang="ko" hreflang="ko" aria-current="true">한국어</a><a href="ja/" lang="ja" hreflang="ja">日本語</a></nav>
+    <details class="lang-menu lang-top">
+      <summary aria-label="언어 선택, 현재 한국어"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span>한국어</span><svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <nav class="lang" aria-label="언어 선택"><a href="./" lang="ko" hreflang="ko" aria-current="true">한국어</a><a href="ja/" lang="ja" hreflang="ja">日本語</a></nav>
+    </details>
     <div class="topbar">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 1024 1024"><rect x="232" y="176" width="560" height="672" rx="72" fill="#fff"/><rect x="312" y="266" width="290" height="44" rx="22" fill="#191f28"/><rect x="312" y="350" width="400" height="28" rx="14" fill="#d5dbe2"/><rect x="312" y="404" width="330" height="28" rx="14" fill="#d5dbe2"/><rect x="322" y="628" width="96" height="140" rx="22" fill="#b5c5dc"/><rect x="464" y="560" width="96" height="208" rx="22" fill="#6c8bb5"/><rect x="606" y="482" width="96" height="286" rx="22" fill="#d96c3f"/></svg></span>
       <b>콘텐츠 포트폴리오</b>
@@ -811,9 +815,9 @@
         <p class="mail-note">양식은 참고 예시로, 브랜드&nbsp;양식으로 보내주셔도 됩니다.<br>메일 주시면 빠른 답장 드리겠습니다.</p>
         </div>
         <div>
-        <p class="mail-addr"><a class="mail-text" id="mail-text" href="mailto:leenk0310@naver.com">leenk0310@naver.com</a><button class="js-copy" type="button" aria-label="메일 주소 복사" title="메일 주소 복사"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg></button></p>
-        <a class="btn primary" id="mail-send" href="https://mail.naver.com/" target="_blank" rel="noopener">양식 복사하고 메일 보내기</a>
-        <p class="mail-hint">네이버 메일로 이동합니다.</p>
+        <p class="mail-addr"><a class="mail-text" id="mail-text" href="mailto:gamjatrip24@gmail.com">gamjatrip24@gmail.com</a><button class="js-copy" type="button" aria-label="메일 주소 복사" title="메일 주소 복사"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg></button></p>
+        <div class="mail-btns" id="mail-btns"></div>
+        <p class="mail-hint">양식이 채워진 새 메일 창이 열립니다.</p>
         </div>
       </div>
     </div>
@@ -829,7 +833,7 @@
     </div>
 
     <footer>
-      <span>© 블로그·인스타그램·스레드 운영 · 협업 문의 <a class="mailto" id="foot-mail" href="mailto:leenk0310@naver.com">leenk0310@naver.com</a></span>
+      <span>© 블로그·인스타그램·스레드 운영 · 협업 문의 <a class="mailto" id="foot-mail" href="mailto:gamjatrip24@gmail.com">gamjatrip24@gmail.com</a></span>
       <span>캡처: 네이버 검색 결과 원본 · 판매 성과: 각 파트너 대시보드 기준</span>
     </footer>
   </main>
@@ -876,6 +880,7 @@ const quote = s => LANG === 'ja' ? `「${s}」` : `“${s}”`;
 const GAP = LANG === 'ja' ? '' : ' ';   // 숫자와 단위 사이
 document.querySelectorAll('.lang a').forEach(a => a.addEventListener('click', () => { a.href = a.getAttribute('href').split('#')[0] + location.hash; }));   // 보던 화면 그대로
 document.addEventListener('click', e => { const m = document.querySelector('.lang-menu[open]'); if(m && !m.contains(e.target)) m.open = false; });
+document.addEventListener('keydown', e => { const m = e.key === 'Escape' && document.querySelector('.lang-menu[open]'); if(m){ m.open = false; m.querySelector('summary').focus(); } });
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => (typeof n === 'number' && isFinite(n)) ? n.toLocaleString('ko-KR') : '—';
 const STALE_DAYS = 45;   // 마지막 갱신이 이보다 오래되면 '갱신 예정' 표시
@@ -976,7 +981,7 @@ const PLAN_CARDS = [
 ];
 
 /* ---------- 메일 (데이터를 못 읽어도 쓸 수 있어야 해요) ---------- */
-let contactEmail = 'leenk0310@naver.com';
+let contactEmail = 'gamjatrip24@gmail.com';
 // 목록·복사 양식·메일 본문이 모두 이 줄들을 써요. + 기호는 네이버 메일에서 빈칸이 되니 쓰지 않아요
 const MAIL_ROWS = [
   ['회사명 또는 브랜드명', ''],
@@ -993,10 +998,16 @@ function setContact(email){
   contactEmail = email;
   document.querySelectorAll('.mailto').forEach(a => a.href = `mailto:${email}`);
   const q = body => `subject=${encodeURIComponent(MAIL_SUBJECT)}&body=${encodeURIComponent(body)}`;
-  $('mail-send').href = `https://mail.naver.com/write/popup?to=${encodeURIComponent(email)}&${q(MAIL_BODY)}`;
-  $('mail-text').href = `mailto:${email}?${q(MAIL_BODY.replace(/\n/g, '\r\n'))}`;   // 네이버 메일을 안 쓰는 분은 이 링크로
-  // 네이버 메일을 쓰지 않는 나라에서는 쓰던 메일 앱으로 열어요
-  if(PAGE.mail === 'mailto'){ $('mail-send').href = $('mail-text').href; $('mail-send').removeAttribute('target'); }
+  const app = `mailto:${email}?${q(MAIL_BODY.replace(/\n/g, '\r\n'))}`;
+  // 모두 문의하는 분이 로그인해 둔 계정의 새 메일 창으로 열려요. 언어마다 많이 쓰는 두 가지를 보여줘요
+  const ways = {
+    naver: [t('네이버 메일로 쓰기'), `https://mail.naver.com/write/popup?to=${encodeURIComponent(email)}&${q(MAIL_BODY)}`],
+    gmail: [t('Gmail로 쓰기'), `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(MAIL_SUBJECT)}&body=${encodeURIComponent(MAIL_BODY)}`],
+    app: [t('메일 앱으로 쓰기'), app],
+  };
+  $('mail-btns').innerHTML = arr(PAGE.mail || ['naver', 'gmail']).map((k, i) =>
+    `<a class="btn${i ? '' : ' primary'}" data-mail="${k}" href="${esc(ways[k][1])}"${k === 'app' ? '' : ' target="_blank" rel="noopener"'}>${ways[k][0]}</a>`).join('');
+  $('mail-text').href = app;   // 휴대폰이나 다른 메일을 쓰는 분은 주소를 누르면 돼요
   $('mail-text').textContent = email;
   $('foot-mail').textContent = email;
 }
@@ -1017,7 +1028,8 @@ function copyNow(text){
   t.remove();
   return ok;
 }
-$('mail-send').addEventListener('click', () => {
+$('mail-btns').addEventListener('click', e => {
+  if(!e.target.closest('a')) return;
   if(copyNow(MAIL_TEMPLATE)) return toast(t('양식을 복사했습니다'));
   if(navigator.clipboard) navigator.clipboard.writeText(MAIL_TEMPLATE).then(() => toast(t('양식을 복사했습니다')), () => {});
 });
@@ -1165,18 +1177,14 @@ const CH_LOGO = {
 
 /* ---------- 협업 안내 카드 (CH_LOGO를 써서 로고 정의 뒤에 둬요) ---------- */
 const COLLAB = [
-  {key:'blog', name:'블로그', output:['1,500자,','사진 15장 이상의','포스팅'],
-    terms:[['발행','방문·제품 수령 후 10일 이내'], ['유지','최소 6개월 이상']]},
-  {key:'instagram', name:'인스타그램', output:['30초 이상 릴스','또는 캐러셀 게시물'],
-    terms:[['촬영','실제 촬영'], ['해시태그','필수 해시태그 포함']]},
-  {key:'threads', name:'스레드', output:['바이럴 목적의','게시글'],
-    terms:[['링크','댓글에 제휴 링크 포함']]},
+  {key:'blog', name:'블로그', output:['1,500자,','사진 15장 이상의','포스팅']},
+  {key:'instagram', name:'인스타그램', output:['30초 이상 릴스','또는 캐러셀 게시물']},
+  {key:'threads', name:'스레드', output:['바이럴 목적의','게시글']},
 ];
 // 그라데이션 id는 숨은 홈 화면의 로고와 겹치지 않게 바꿔요
 $('collab-list').innerHTML = COLLAB.map(c => `<div class="panel">
     <div class="collab-head">${CH_LOGO[c.key].replace(/ch-ig/g, 'ch-ig-contact')}<h3>${t(c.name)}</h3></div>
     <p class="collab-output">${c.output.map(x => `<span>${t(x)}</span>`).join(GAP || '<wbr>')}</p>
-    <div class="collab-terms"><dl>${c.terms.map(([k, v]) => `<div><dt>${t(k)}</dt><dd>${t(v)}</dd></div>`).join('')}</dl></div>
   </div>`).join('');
 
 /* ---------- home: 기획 영역 ---------- */
