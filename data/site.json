@@ -231,11 +231,123 @@
       }
     ]
   },
+  "social": [
+    {
+      "key": "instagram",
+      "name": "인스타그램",
+      "text": "릴스와 사진으로 가고 싶고 사고 싶게 보여줘요",
+      "accounts": [
+        {
+          "id": "gamja.trip24",
+          "url": "https://www.instagram.com/gamja.trip24/",
+          "about": "여행 정보 릴스",
+          "followers": 1,
+          "asOf": "2026-12-27"
+        },
+        {
+          "id": "soon.___.10e16",
+          "url": "https://www.instagram.com/soon.___.10e16/",
+          "about": "일상·체험단 후기",
+          "followers": 494,
+          "asOf": "2026-12-27"
+        }
+      ],
+      "views": {
+        "value": 3585,
+        "floor": false,
+        "basis": "공개 릴스 6개 조회수 합계",
+        "asOf": "2026-12-27"
+      },
+      "hits": [
+        {
+          "account": "soon.___.10e16",
+          "title": "메뉴 정하다 싸우는 커플 주목!!",
+          "topic": "부천 훠궈",
+          "sponsored": true,
+          "views": 1574,
+          "url": "https://www.instagram.com/soon.___.10e16/reel/Dg2J8cohVKK/",
+          "thumb": "assets/reels/hotpot-bucheon.jpg",
+          "asOf": "2026-12-27"
+        },
+        {
+          "account": "soon.___.10e16",
+          "title": "구디 직장인들 다 여기 있었네!!!",
+          "topic": "구디 해장국",
+          "sponsored": true,
+          "views": 357,
+          "url": "https://www.instagram.com/soon.___.10e16/reel/DgukI-SBtzW/",
+          "thumb": "assets/reels/haejangguk-guro.jpg",
+          "asOf": "2026-12-27"
+        },
+        {
+          "account": "gamja.trip24",
+          "title": "전철이 제일 싼 줄 알았으면 아직 오사카 여행 하수다.",
+          "topic": "오사카 리무진",
+          "views": 168,
+          "url": "https://www.instagram.com/gamja.trip24/reel/DhLS63-hzJ5/",
+          "thumb": "assets/reels/limousine-osaka.jpg",
+          "asOf": "2026-12-27"
+        }
+      ],
+      "performance": null
+    },
+    {
+      "key": "threads",
+      "name": "스레드",
+      "text": "숙소 특가와 여행 꿀팁을 짧은 글로 전해요",
+      "accounts": [
+        {
+          "id": "gamja.trip24",
+          "url": "https://www.threads.com/@gamja.trip24",
+          "about": "여행 특가·꿀팁",
+          "followers": 17,
+          "asOf": "2026-12-27"
+        }
+      ],
+      "views": {
+        "value": 6600,
+        "floor": true,
+        "basis": "공개 글 6편 조회수 합계",
+        "asOf": "2026-12-27"
+      },
+      "hits": [
+        {
+          "account": "gamja.trip24",
+          "title": "전철이 제일 싼 줄 알았다면 아직 오사카 여행 하수다.",
+          "topic": "오사카 공항 리무진",
+          "views": 6200,
+          "viewsText": "6.2천",
+          "url": "https://www.threads.com/@gamja.trip24/post/DhLIuqUklFv",
+          "thumb": "",
+          "asOf": "2026-12-27"
+        },
+        {
+          "account": "gamja.trip24",
+          "title": "일본여행 캐리어 안 끌고 가는 사람 없지?",
+          "topic": "우메다 리무진",
+          "views": 136,
+          "url": "https://www.threads.com/@gamja.trip24/post/DhPRN1KEiI9",
+          "thumb": "",
+          "asOf": "2026-12-27"
+        },
+        {
+          "account": "gamja.trip24",
+          "title": "일본 아니고 강원도 고성이야",
+          "topic": "고성 숙소",
+          "views": 122,
+          "url": "https://www.threads.com/@gamja.trip24/post/DhabSb3j25x",
+          "thumb": "",
+          "asOf": "2026-12-27"
+        }
+      ],
+      "performance": null
+    }
+  ],
   "trends": [
     {
       "name": "두쫀쿠",
       "blog": "nglowphoto",
-      "summary": "3일 동안 7편을 몰아 쓰고, 발행 당일 검색 1페이지에 올랐어요",
+      "summary": "3일 동안 7편을 몰아 쓰고, 검색 1페이지에 올랐어요",
       "stats": [
         {
           "k": "시리즈",
@@ -247,7 +359,7 @@
         },
         {
           "k": "상위노출",
-          "v": "발행 당일"
+          "v": "1페이지"
         }
       ],
       "steps": [
@@ -277,7 +389,7 @@
     {
       "name": "버터떡",
       "blog": "leenk0310",
-      "summary": "\"두쫀쿠보다 빠른 유행?\"으로 먼저 정리하고, 6일 만에 지역 키워드 1페이지에 올랐어요",
+      "summary": "\"두쫀쿠보다 빠른 유행?\"으로 먼저 정리하고, 이어 쓴 후기가 6일 만에 지역 키워드 1페이지에 올랐어요",
       "stats": [
         {
           "k": "시리즈",
@@ -352,7 +464,7 @@
         },
         {
           "date": "26.07",
-          "text": "'제주 누에베 풀빌라' 발행 당일 검색 1페이지",
+          "text": "'제주 누에베 풀빌라' 검색 1페이지",
           "capture": "kw-20260721-c51be3",
           "hit": true
         },
@@ -408,23 +520,6 @@
           "peak": true
         }
       ]
-    }
-  ],
-  "terms": [
-    {
-      "k": "발행 일정",
-      "v": "제품 수령 후 10일 이내",
-      "note": "발행 시기는 협의할 수 있어요"
-    },
-    {
-      "k": "기본 분량",
-      "v": "1,500자 이상",
-      "note": "직접 체험한 내용으로 작성해요"
-    },
-    {
-      "k": "게시 유지",
-      "v": "6개월",
-      "note": "발행 후 6개월 동안 유지해요"
     }
   ],
   "pricing": null,

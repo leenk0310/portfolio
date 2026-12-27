@@ -58,6 +58,10 @@ def sync_sales_asof(sales):
     if ds:
         sales["asOf"] = min(ds)
 
+# 블로그 말고 다른 채널. performance가 null이면 홈 소개에만 나오고, 채우면 "○○ 성과" 메뉴와 화면이 생겨요.
+SOCIAL_KEYS = ("instagram", "threads")
+THUMB_RE = re.compile(r"^assets/[\w/-]+\.(jpg|png|webp)$")
+
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 DATETIME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$")
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -99,6 +103,65 @@ def save(site, path=SITE_JSON, touch=True, check_files=True):
 
 def _num(v):
     return v is None or (isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0)
+
+
+def validate_social(social):
+    """social[]: 인스타그램·스레드 등 (docs/data-spec.md 7장)"""
+    if social is None:
+        return []
+    if not isinstance(social, list):
+        return ["social은 목록([])이어야 해요"]
+    p, seen = [], set()
+    for i, ch in enumerate(social):
+        if not isinstance(ch, dict) or ch.get("key") not in SOCIAL_KEYS:
+            p.append(f"social[{i}]: key는 {', '.join(SOCIAL_KEYS)} 중 하나여야 해요"); continue
+        w = f"social[{i}] {ch['key']}"
+        if ch["key"] in seen:
+            p.append(f"{w}: 같은 채널이 두 번 있어요")
+        seen.add(ch["key"])
+        if not ch.get("name"):
+            p.append(f"{w}: name이 없어요")
+        for a in ch.get("accounts") or []:
+            if not isinstance(a, dict) or not a.get("id") or not a.get("url") or not url_ok(a["url"]):
+                p.append(f"{w}: 계정에는 id와 꼬리표(?·#) 없는 https 주소가 있어야 해요"); continue
+            if not _num(a.get("followers")):
+                p.append(f"{w} {a['id']}: followers는 0 이상의 숫자 또는 null이어야 해요")
+            if a.get("followers") is not None and not DATE_RE.match(str(a.get("asOf", ""))):
+                p.append(f"{w} {a['id']}: 팔로워 수에는 asOf(YYYY-MM-DD)가 있어야 해요")
+        vw = ch.get("views")
+        if vw is not None and (not isinstance(vw, dict) or vw.get("value") is None or not _num(vw["value"])
+                               or not vw.get("basis") or not DATE_RE.match(str(vw.get("asOf", "")))):
+            p.append(f"{w}: views에는 0 이상의 숫자 value, basis, asOf(YYYY-MM-DD)가 있어야 해요")
+        hits = ch.get("hits") or []
+        if len(hits) > 3:
+            p.append(f"{w}: hits는 3개까지만 보여요")
+        for h in hits:
+            if not isinstance(h, dict) or not h.get("title") or not h.get("url") or not url_ok(h["url"]):
+                p.append(f"{w}: hits에는 title과 꼬리표 없는 https 주소가 있어야 해요"); continue
+            if h.get("views") is None or not _num(h["views"]) or not DATE_RE.match(str(h.get("asOf", ""))):
+                p.append(f"{w} {h['title']}: 조회수 views와 asOf(YYYY-MM-DD)가 있어야 해요")
+            if h.get("thumb") and (not THUMB_RE.match(h["thumb"]) or not os.path.exists(os.path.join(ROOT, h["thumb"]))):
+                p.append(f"{w} {h['title']}: 썸네일 파일이 없어요 ({h['thumb']})")
+        pf = ch.get("performance")
+        if pf is None:
+            continue
+        if not isinstance(pf, dict):
+            p.append(f"{w}: performance는 객체({{}}) 또는 null이어야 해요"); continue
+        if not DATE_RE.match(str(pf.get("asOf", ""))):
+            p.append(f"{w}: performance.asOf는 YYYY-MM-DD 형식이어야 해요")
+        if not pf.get("stats") and not pf.get("posts"):
+            p.append(f"{w}: performance에는 stats나 posts가 하나 이상 있어야 해요 (없으면 null)")
+        for st in pf.get("stats") or []:
+            if not isinstance(st, dict) or not st.get("label") or st.get("value") is None or not _num(st["value"]):
+                p.append(f"{w}: stats에는 label과 0 이상의 숫자 value가 있어야 해요"); continue
+            if not st.get("basis"):
+                p.append(f"{w} {st['label']}: 무엇을 어떻게 셌는지 basis를 적어야 해요")
+        for po in pf.get("posts") or []:
+            if not isinstance(po, dict) or not po.get("title") or not po.get("url") or not url_ok(po["url"]):
+                p.append(f"{w}: posts에는 title과 꼬리표 없는 https 주소가 있어야 해요"); continue
+            if po.get("date") and not DATE_RE.match(str(po["date"])):
+                p.append(f"{w} {po['title']}: date는 YYYY-MM-DD 형식이어야 해요")
+    return p
 
 
 def validate(site, check_files=True):
@@ -167,6 +230,8 @@ def validate(site, check_files=True):
                 p.append(f"{w}: 전환율의 예약·클릭 수가 이상해요")
             if not DATE_RE.match(str(cv.get("asOf", ""))) or not url_ok(cv.get("sourceUrl")):
                 p.append(f"{w}: 전환율의 asOf·sourceUrl 형식이 달라요")
+
+    p += validate_social(site.get("social"))
 
     slugs = set()
     for i, c in enumerate(site.get("captures") or []):
